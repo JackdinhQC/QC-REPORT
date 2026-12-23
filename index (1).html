@@ -1,0 +1,2995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Daily Quality Control Report / 每日品质检验报告 - GLOBAL FURNITURE USA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', 'Noto Sans SC', sans-serif;
+      background-color: #cbd5e1;
+      margin: 0;
+      padding: 0;
+      color: #1e293b;
+    }
+
+    /* Khung chuẩn khổ A4 ngang (Landscape 1123px x 794px) */
+    .landscape-page {
+      width: 1123px;
+      min-height: 794px;
+      height: 794px;
+      background: #ffffff;
+      box-shadow: 0 12px 30px -5px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      padding: 22px 28px;
+      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .photo-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #f8fafc;
+      transition: all 0.15s ease;
+    }
+
+    .photo-card:hover, .photo-card.drag-over {
+      border-color: #1e3a8a;
+      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.15);
+    }
+
+    .photo-dropzone {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background-color: #f1f5f9;
+      cursor: pointer;
+    }
+
+    .photo-dropzone img, .photo-dropzone video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+    }
+
+    .photo-dropzone video {
+      background: #0f172a;
+    }
+
+    .photo-dropzone img.fit-cover, .photo-dropzone video.fit-cover {
+      object-fit: cover;
+    }
+
+    .slot-actions {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      display: flex;
+      gap: 4px;
+      z-index: 15;
+    }
+
+    .slot-btn {
+      background: rgba(15, 23, 42, 0.84);
+      color: white;
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      border: none;
+      cursor: pointer;
+      gap: 4px;
+    }
+
+    .slot-btn:hover {
+      background: #1e3a8a;
+    }
+
+    .slot-btn.danger:hover {
+      background: #dc2626;
+    }
+
+    /* Responsive trên điện thoại & iPad */
+    @media screen and (max-width: 1160px) {
+      .workspace-wrapper {
+        padding: 12px 8px !important;
+        gap: 16px !important;
+        align-items: stretch !important;
+      }
+      .landscape-page {
+        width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
+        padding: 16px 14px !important;
+      }
+      .cover-grid {
+        grid-template-columns: 1fr 1fr !important;
+      }
+      .eval-grid {
+        grid-template-columns: 1fr 1fr 1fr !important;
+      }
+      .photo-grid-container {
+        grid-template-columns: 1fr 1fr !important;
+        grid-template-rows: auto !important;
+      }
+      .photo-dropzone {
+        min-height: 215px !important;
+      }
+    }
+
+    @media screen and (max-width: 640px) {
+      .cover-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .eval-grid {
+        grid-template-columns: 1fr 1fr !important;
+      }
+      .photo-grid-container {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    /* Chế độ In / Xuất PDF chuẩn A4 Ngang (Landscape) */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .workspace-wrapper {
+        padding: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+      }
+      .landscape-page {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        min-height: 210mm !important;
+        padding: 8mm 10mm !important;
+        page-break-after: always;
+        break-after: page;
+        border: none !important;
+        margin: 0 !important;
+      }
+      .landscape-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .slot-actions, .slot-placeholder, .logo-placeholder-hint {
+        display: none !important;
+      }
+      .logo-box-empty {
+        border: none !important;
+        background: transparent !important;
+      }
+      .photo-card {
+        border: 1px solid #94a3b8 !important;
+      }
+      input::placeholder, textarea::placeholder {
+        color: transparent !important;
+      }
+      select {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+      }
+      .screen-video-el {
+        display: none !important;
+      }
+      .print-video-thumb {
+        display: flex !important;
+      }
+      .pdf-video-link-badge {
+        display: inline-flex !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Thanh công cụ điều khiển trên cùng (Ẩn khi in) -->
+  <div class="no-print sticky top-0 z-50 bg-slate-900 text-white px-4 py-2.5 shadow-lg flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="bg-blue-700 p-2 rounded-lg shadow-inner">
+        <i class="fa-solid fa-clipboard-check text-white text-base"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-sm sm:text-base leading-tight">QA/QC Inspection Report / 品质检验报告</h1>
+          <span id="autoSaveBadge" class="text-[10px] bg-emerald-900/80 text-emerald-300 border border-emerald-700 px-2 py-0.5 rounded-full">
+            <i class="fa-solid fa-circle-check"></i> Auto-Saved / 已自动保存
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-400">US Export Wood &amp; Sofa • Photo + Video + PDF Clickable Link &amp; QR • HD Word &amp; Light PDF</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <!-- Input file ẩn -->
+      <input type="file" id="logoFileInput" accept="image/*" class="hidden">
+      <input type="file" id="loadDataInput" accept=".json,application/json" class="hidden">
+      <input type="file" id="globalBatchInput" accept="image/*" multiple class="hidden">
+      <input type="file" id="pageBatchInput" accept="image/*" multiple class="hidden">
+      <input type="file" id="singleSlotInput" accept="image/*" class="hidden">
+      <input type="file" id="singleSlotCameraInput" accept="image/*" capture="environment" class="hidden">
+      <input type="file" id="singleSlotVideoInput" accept="video/*" class="hidden">
+      <input type="file" id="cameraCaptureInput" accept="image/*" capture="environment" class="hidden">
+
+      <label for="logoFileInput"
+        class="bg-slate-700 hover:bg-slate-600 text-slate-100 font-medium text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer select-none"
+        title="Upload Company Logo / 上传公司标志">
+        <i class="fa-solid fa-building text-sky-400"></i>
+        <span>Logo / 公司标志</span>
+      </label>
+
+      <button type="button" onclick="saveReportJson()"
+        class="bg-amber-600 hover:bg-amber-500 text-white font-semibold text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+        title="Backup report file (.json) / 备份数据文件">
+        <i class="fa-solid fa-download"></i>
+        <span>Backup / 备份</span>
+      </button>
+
+      <label for="loadDataInput"
+        class="bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-sm select-none"
+        title="Restore report file (.json) / 导入备份文件">
+        <i class="fa-solid fa-folder-open"></i>
+        <span>Load / 导入</span>
+      </label>
+
+      <div class="h-5 w-px bg-slate-700 mx-0.5 hidden sm:block"></div>
+
+      <label for="cameraCaptureInput"
+        class="bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-sm select-none"
+        title="Take photo & save to device / 拍照并保存到设备">
+        <i class="fa-solid fa-camera"></i>
+        <span>Camera / 拍照</span>
+      </label>
+
+      <label for="globalBatchInput"
+        class="bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-sm select-none">
+        <i class="fa-solid fa-images"></i>
+        <span>Batch Photos / 批量导入</span>
+      </label>
+
+      <button type="button" onclick="addPhotoPage()"
+        class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+        <i class="fa-solid fa-file-circle-plus"></i>
+        <span>+ Page / 新增页</span>
+      </button>
+
+      <select id="slotsPerPageSelect" onchange="changeSlotsPerPage(this.value)"
+        class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-medium px-2 py-1.5 rounded-lg focus:outline-none cursor-pointer"
+        title="Photos per landscape page (4 columns) / 每页照片数量（横向4列）">
+        <option value="4">4 Slots/Page (1x4)</option>
+        <option value="8" selected>8 Slots/Page (2x4)</option>
+      </select>
+
+      <select id="photoCompressPreset" onchange="updateCompressPresetLabel()"
+        class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-medium px-2 py-1.5 rounded-lg focus:outline-none cursor-pointer"
+        title="Photo compression preset / 照片压缩档位">
+        <option value="balanced" selected>PDF Light: 1400px (82%)</option>
+        <option value="compact">PDF Ultra-Light: 1100px (74%)</option>
+        <option value="sharp">High Detail: 1800px (88%)</option>
+      </select>
+
+      <button type="button" onclick="toggleImageFit()" id="fitToggleBtn"
+        class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition cursor-pointer">
+        <i class="fa-solid fa-expand"></i>
+        <span id="fitToggleText">Fit: Contain</span>
+      </button>
+
+      <button type="button" onclick="requestClearAllContent()"
+        class="bg-slate-700 hover:bg-red-700 text-slate-200 hover:text-white font-medium text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition cursor-pointer"
+        title="Clear all inserted content, photos & videos / 清空所有内容、照片与视频">
+        <i class="fa-solid fa-trash-can"></i>
+        <span>Clear All / 清空</span>
+      </button>
+
+      <div class="h-5 w-px bg-slate-700 mx-0.5 hidden sm:block"></div>
+
+      <button type="button" onclick="exportToWord()"
+        class="bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+        <i class="fa-solid fa-file-word"></i>
+        <span>Export Word / 导出Word</span>
+      </button>
+
+      <button type="button" onclick="window.print()"
+        class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition cursor-pointer shadow-sm">
+        <i class="fa-solid fa-file-pdf"></i>
+        <span>Print / PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toastBanner" class="no-print fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700">
+    <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+    <span id="toastMessage">Saved!</span>
+  </div>
+
+  <!-- Modal xác nhận -->
+  <div id="confirmModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 p-6 border border-slate-200">
+      <div class="flex items-center gap-3 text-red-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900" id="confirmTitle">Confirm / 确认操作</h3>
+      </div>
+      <p class="text-sm text-slate-600 mb-6" id="confirmMessage">Are you sure? / 您确定要执行此操作吗？</p>
+      <div class="flex justify-end gap-2.5">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">Cancel / 取消</button>
+        <button type="button" id="confirmActionBtn" class="px-4 py-2 rounded-lg text-sm font-semibold bg-red-600 hover:bg-red-700 text-white cursor-pointer">Confirm / 确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal nhập Link Video Cloud (Google Drive / OneDrive / YouTube) để bấm mở & quét QR ngay trên PDF -->
+  <div id="videoLinkModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs">
+    <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full mx-4 p-5 border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
+        <div class="flex items-center gap-2.5 text-purple-700">
+          <div class="w-9 h-9 rounded-lg bg-purple-100 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-link text-base"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Attach Video Link &amp; QR for PDF / 绑定视频链接与二维码</h3>
+            <p class="text-[11px] text-slate-500">Clickable link + scannable QR code on exported PDF &amp; Word</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeVideoLinkModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Video Share URL (Google Drive, YouTube, OneDrive...) / 视频分享链接:</label>
+          <input type="url" id="videoShareUrlInput"
+            placeholder="https://drive.google.com/file/d/.../view?usp=sharing"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-purple-600">
+        </div>
+        <div class="bg-purple-50 border border-purple-200 rounded-lg p-2.5 text-[11px] text-purple-900 leading-relaxed">
+          <strong>Hướng dẫn nhanh:</strong> Tải video lên Google Drive → chọn <em>Chia sẻ (Bất kỳ ai có đường liên kết đều có thể xem)</em> → dán link vào đây. Khi xuất PDF, khung video sẽ có <strong>nút bấm mở trực tiếp</strong> và <strong>mã QR</strong> ở góc dưới bên phải để quét bằng điện thoại.
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-5">
+        <button type="button" onclick="clearVideoShareLink()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-red-50 hover:bg-red-100 text-red-700 cursor-pointer mr-auto">
+          Remove Link / 移除链接
+        </button>
+        <button type="button" onclick="closeVideoLinkModal()" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer">
+          Cancel / 取消
+        </button>
+        <button type="button" onclick="saveVideoShareLink()" class="px-4 py-2 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer">
+          <i class="fa-solid fa-check"></i> Save Link &amp; QR / 保存链接
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Insert-Shapes (Vẽ mũi tên, khoanh tròn, khung chữ nhật, chữ chỉ lỗi trực tiếp lên ảnh) -->
+  <div id="shapeEditorModal" class="no-print fixed inset-0 z-50 hidden flex-col bg-slate-950/90 backdrop-blur-xs">
+    <div class="bg-slate-900 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-shapes text-amber-400"></i>
+        <span class="font-bold text-sm">Insert Shapes &amp; Defect Markup / 插入标注图形</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" onclick="setShapeTool('arrow')" id="tool-arrow" class="shape-tool-btn bg-blue-600 text-white text-xs font-semibold px-2.5 py-1.5 rounded flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Arrow / 箭头
+        </button>
+        <button type="button" onclick="setShapeTool('circle')" id="tool-circle" class="shape-tool-btn bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-2.5 py-1.5 rounded flex items-center gap-1 cursor-pointer">
+          <i class="fa-regular fa-circle"></i> Circle / 圆圈
+        </button>
+        <button type="button" onclick="setShapeTool('rect')" id="tool-rect" class="shape-tool-btn bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-2.5 py-1.5 rounded flex items-center gap-1 cursor-pointer">
+          <i class="fa-regular fa-square"></i> Box / 方框
+        </button>
+        <button type="button" onclick="setShapeTool('freehand')" id="tool-freehand" class="shape-tool-btn bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-2.5 py-1.5 rounded flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-pen"></i> Draw / 画笔
+        </button>
+        <button type="button" onclick="setShapeTool('text')" id="tool-text" class="shape-tool-btn bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-2.5 py-1.5 rounded flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-font"></i> Text / 文字
+        </button>
+
+        <div class="h-5 w-px bg-slate-700 mx-1"></div>
+
+        <input type="color" id="shapeColorPicker" value="#ef4444" class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" title="Color / 颜色">
+        <select id="shapeStrokeWidth" class="bg-slate-800 text-white text-xs border border-slate-600 rounded px-2 py-1.5">
+          <option value="3">Thin / 细线</option>
+          <option value="5" selected>Medium / 中线</option>
+          <option value="8">Thick / 粗线</option>
+        </select>
+
+        <button type="button" onclick="undoShape()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-2.5 py-1.5 rounded cursor-pointer">
+          <i class="fa-solid fa-rotate-left"></i> Undo / 撤销
+        </button>
+        <button type="button" onclick="clearShapes()" class="bg-slate-700 hover:bg-red-600 text-white text-xs font-semibold px-2.5 py-1.5 rounded cursor-pointer">
+          <i class="fa-solid fa-eraser"></i> Reset / 重置
+        </button>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="closeShapeEditor()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-1.5 rounded cursor-pointer">
+          Cancel / 取消
+        </button>
+        <button type="button" onclick="saveShapeEditor()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-1.5 rounded cursor-pointer">
+          <i class="fa-solid fa-check"></i> Apply / 确认保存
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 flex items-center justify-center p-4 overflow-auto">
+      <canvas id="shapeCanvas" class="max-w-full max-h-full bg-white rounded shadow-2xl touch-none cursor-crosshair"></canvas>
+    </div>
+  </div>
+
+  <!-- Khu vực chứa toàn bộ các trang A4 ngang -->
+  <div id="slidesContainer" class="workspace-wrapper py-7 px-4 flex flex-col items-center gap-7 overflow-x-auto">
+
+    <!-- TRANG 1: THÔNG TIN CHUNG (GENERAL INFORMATION / 基本信息) -->
+    <div class="landscape-page justify-between" id="coverSlide">
+      <div class="flex flex-col flex-1 min-h-0">
+        <!-- Header Trang 1 với Logo Công Ty & Tiêu đề chọn nhanh -->
+        <div class="flex items-center justify-between border-b-4 border-blue-900 pb-3 gap-4">
+          <div class="flex items-center gap-3.5 flex-1 min-w-0">
+            <!-- Khu vực Logo Công Ty -->
+            <div class="relative shrink-0">
+              <label for="logoFileInput" id="coverLogoContainer"
+                title="Click to upload Company Logo / 点击上传公司标志"
+                class="logo-box-empty relative w-36 h-16 rounded-lg border-2 border-dashed border-slate-300 hover:border-blue-700 bg-slate-50 hover:bg-blue-50/40 flex items-center justify-center cursor-pointer overflow-hidden transition group select-none">
+                <div id="coverLogoPlaceholder" class="logo-placeholder-hint flex flex-col items-center justify-center text-slate-400 group-hover:text-blue-700 text-center px-2">
+                  <i class="fa-solid fa-image text-base mb-0.5"></i>
+                  <span class="text-[10px] font-bold uppercase tracking-wide leading-tight">Company Logo<br>点击上传标志</span>
+                </div>
+                <img id="coverLogoImg" src="" alt="Company Logo" class="hidden w-full h-full object-contain p-1">
+              </label>
+              <button type="button" id="removeLogoBtn" onclick="removeCompanyLogo(event)"
+                title="Remove Logo / 移除标志"
+                class="no-print hidden absolute -top-1.5 -right-1.5 bg-red-600 hover:bg-red-700 text-white w-5 h-5 rounded-full text-[10px] items-center justify-center cursor-pointer z-20 shadow">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <div class="w-1.5 h-14 bg-blue-900 rounded-sm shrink-0"></div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-0.5">
+                <span class="text-[11px] font-bold tracking-wider text-blue-800 uppercase">QUALITY ASSURANCE &amp; CONTROL DEPT. / 品管部</span>
+                <select id="reportTypeSelect" onchange="applyReportTypeTemplate(this.value)"
+                  class="no-print text-[11px] font-bold bg-blue-50 text-blue-900 border border-blue-300 rounded px-2 py-0.5 focus:outline-none cursor-pointer"
+                  title="Quick select QA/QC report title / 快速切换检验报告类型">
+                  <option value="DAILY QUALITY CONTROL REPORT / 每日品质检验报告">Daily QC Report / 每日品质检验报告</option>
+                  <option value="INLINE PRODUCTION INSPECTION REPORT / 制程巡检报告">Inline Inspection / 制程巡检报告</option>
+                  <option value="PRE-PRODUCTION SAMPLE APPROVAL (PPSA) / 产前样确认报告">PPSA Report / 产前样确认报告</option>
+                  <option value="FINAL RANDOM INSPECTION REPORT (AQL) / 尾期抽检报告">Final Inspection (AQL) / 尾期抽检报告</option>
+                  <option value="WHITE WOOD & FRAMING INSPECTION / 白身及木架检验报告">White Wood &amp; Framing / 白身木架检验</option>
+                  <option value="FINISHING & COLOR PANEL MATCHING / 油漆及色板核对报告">Finishing &amp; Color / 油漆色板核对</option>
+                  <option value="UPHOLSTERY & SOFA SEWING AUDIT / 软体沙发扪工车缝检验">Upholstery &amp; Sofa / 软体沙发检验</option>
+                  <option value="MECHANISM & FUNCTION OPERATION TEST / 五金功能及运作测试报告">Function &amp; Mechanism / 功能运作测试</option>
+                  <option value="PACKAGING & ISTA DROP TEST REPORT / 包装及跌落测试报告">Packaging &amp; ISTA Test / 包装跌落测试</option>
+                  <option value="CONTAINER LOADING INSPECTION (CLI) / 监柜装柜报告">Container Loading / 监柜装柜报告</option>
+                </select>
+              </div>
+              <input type="text" id="reportMainTitle" value="DAILY QUALITY CONTROL REPORT / 每日品质检验报告"
+                oninput="scheduleAutoSave()"
+                class="w-full text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-800 focus:outline-none">
+              <p class="text-[11px] font-bold text-blue-900 uppercase tracking-wide mt-0.5">1. GENERAL INFORMATION / 基本信息</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-end gap-1.5 shrink-0">
+            <span class="bg-blue-900 text-white text-xs font-bold px-3 py-1 rounded tracking-wide" id="coverPageBadge">
+              PAGE 1 / 2 (第 1 / 2 页)
+            </span>
+          </div>
+        </div>
+
+        <!-- Lưới thông tin chung 3 cột x 2 hàng -->
+        <div class="cover-grid mt-3.5 grid grid-cols-3 gap-3">
+          <!-- Customer -->
+          <div class="bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus-within:border-blue-800 focus-within:bg-white transition">
+            <label class="flex items-center gap-1.5 text-[11px] font-bold text-blue-900 uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-building-user text-blue-700"></i>
+              <span>Customer / 客户名称</span>
+            </label>
+            <input type="text" id="infoCustomer" value="GLOBAL FURNITURE USA" oninput="scheduleAutoSave()"
+              placeholder="Enter customer name / 输入客户名称..."
+              class="w-full text-sm font-bold text-slate-900 bg-transparent focus:outline-none">
+          </div>
+
+          <!-- Vendor -->
+          <div class="bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus-within:border-blue-800 focus-within:bg-white transition">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <label class="flex items-center gap-1.5 text-[11px] font-bold text-blue-900 uppercase tracking-wider">
+                <i class="fa-solid fa-industry text-blue-700"></i>
+                <span>Vendor / 供应商</span>
+              </label>
+              <select onchange="if(this.value){document.getElementById('infoVendor').value=this.value; this.value=''; scheduleAutoSave();}"
+                class="no-print text-[10px] bg-white border border-slate-300 rounded px-1 py-0.5 text-slate-600 cursor-pointer">
+                <option value="">Quick / 快捷</option>
+                <option value="BOLIN FURNITURE">BOLIN</option>
+                <option value="JF (家家福家居)">JF (家家福)</option>
+                <option value="YIBEI FURNITURE">YIBEI</option>
+                <option value="UE FURNITURE">UE</option>
+                <option value="CHANGFU FURNITURE">CHANGFU</option>
+              </select>
+            </div>
+            <input type="text" id="infoVendor" oninput="scheduleAutoSave()"
+              placeholder="Enter vendor / factory name / 输入供应商及工厂名称..."
+              class="w-full text-sm font-bold text-slate-900 bg-transparent focus:outline-none">
+          </div>
+
+          <!-- PO / PI# -->
+          <div class="bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus-within:border-blue-800 focus-within:bg-white transition">
+            <label class="flex items-center gap-1.5 text-[11px] font-bold text-blue-900 uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-file-invoice text-blue-700"></i>
+              <span>PO / PI# No. / 订单号</span>
+            </label>
+            <input type="text" id="infoPO" oninput="syncMetaToPhotoSlides(); scheduleAutoSave();"
+              placeholder="Enter PO / PI# / 输入订单号..."
+              class="w-full text-sm font-bold text-slate-900 bg-transparent focus:outline-none">
+          </div>
+
+          <!-- Item / SKU -->
+          <div class="bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus-within:border-blue-800 focus-within:bg-white transition">
+            <label class="flex items-center gap-1.5 text-[11px] font-bold text-blue-900 uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-couch text-blue-700"></i>
+              <span>Item / SKU# / 产品型号</span>
+            </label>
+            <input type="text" id="infoItem" oninput="syncMetaToPhotoSlides(); scheduleAutoSave();"
+              placeholder="Enter Item / SKU# / 输入产品型号及名称..."
+              class="w-full text-sm font-bold text-slate-900 bg-transparent focus:outline-none">
+          </div>
+
+          <!-- Inspection Date -->
+          <div class="bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus-within:border-blue-800 focus-within:bg-white transition">
+            <label class="flex items-center gap-1.5 text-[11px] font-bold text-blue-900 uppercase tracking-wider mb-1">
+              <i class="fa-regular fa-calendar text-blue-700"></i>
+              <span>Inspection Date / 检验日期</span>
+            </label>
+            <input type="date" id="infoDate" oninput="syncMetaToPhotoSlides(); scheduleAutoSave();"
+              class="w-full text-sm font-bold text-slate-900 bg-transparent focus:outline-none">
+          </div>
+
+          <!-- Audit By -->
+          <div class="bg-slate-50 border border-slate-300 rounded-lg p-2.5 focus-within:border-blue-800 focus-within:bg-white transition">
+            <label class="flex items-center gap-1.5 text-[11px] font-bold text-blue-900 uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-user-check text-blue-700"></i>
+              <span>Audit By / 检验员</span>
+            </label>
+            <input type="text" id="infoAuditBy" value="Jack Dinh (Đinh Tấn Phú)" oninput="scheduleAutoSave()"
+              placeholder="Enter inspector name / 输入检验员姓名..."
+              class="w-full text-sm font-bold text-slate-900 bg-transparent focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Khu vực tích chọn đánh giá (6 trạng thái chi tiết) -->
+        <div class="mt-3 bg-slate-50 border border-slate-300 rounded-lg p-2.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="flex items-center gap-1.5 text-[11px] font-bold text-blue-900 uppercase tracking-wider">
+              <i class="fa-solid fa-list-check text-blue-700"></i>
+              <span>2. INSPECTION EVALUATION / 检验评估结果 (Select / 勾选状态)</span>
+            </span>
+          </div>
+          <div class="eval-grid grid grid-cols-6 gap-2" id="evaluationOptionsGrid"></div>
+        </div>
+
+        <!-- Khu vực viết ghi chú Remark -->
+        <div class="mt-3 bg-slate-50 border border-slate-300 rounded-lg p-3 focus-within:border-blue-800 focus-within:bg-white transition flex flex-col flex-1 min-h-[180px]">
+          <label class="flex items-center justify-between text-[11px] font-bold text-blue-900 uppercase tracking-wider mb-1.5">
+            <span class="flex items-center gap-1.5">
+              <i class="fa-solid fa-pen-to-square text-blue-700"></i>
+              <span>3. REMARK / 备注 (Inspection Summary, Function Test &amp; Defect Notes / 检验总结、功能测试及不良说明)</span>
+            </span>
+            <span class="text-[11px] font-semibold text-slate-500 normal-case" id="photoSummaryStats">Media Pages / 媒体页数: 1 (0/8 slots / 格)</span>
+          </label>
+          <textarea id="infoRemark" oninput="scheduleAutoSave()"
+            placeholder="Enter daily inspection summary, wood moisture %, color panel matching, recliner/drawer function test, sofa stitching/foam check, packaging & ISTA drop test, or corrective actions...&#10;输入每日检验总结、木材含水率、油漆色板对比、功能沙发/抽屉滑轨运作测试、车缝/海绵检验、包装跌落测试记录及改善措施..."
+            class="w-full flex-1 text-xs sm:text-[13px] leading-relaxed text-slate-800 bg-transparent focus:outline-none resize-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Footer Trang 1 (Không có mục ký tên) -->
+      <div class="flex items-center justify-between border-t border-slate-300 pt-2 mt-2 text-[11px] text-slate-500">
+        <div class="font-semibold text-slate-600">
+          GLOBAL FURNITURE USA • QA/QC Export Inspection Standard (Wood, Upholstery &amp; Motion Function)
+        </div>
+        <div class="font-medium text-slate-400">
+          Daily Quality Control Report / 每日品质检验报告
+        </div>
+      </div>
+    </div>
+
+    <!-- CÁC TRANG PHỤ LỤC HÌNH ẢNH & VIDEO VẬN HÀNH (TRANG NGANG 4 CỘT) RENDER ĐỘNG TẠI ĐÂY -->
+    <div id="photoSlidesWrapper" class="flex flex-col items-center gap-7 w-full"></div>
+
+  </div>
+
+  <script>
+    const EVALUATION_OPTIONS = [
+      { id: 'PASS', en: 'PASS', zh: '合格', color: 'emerald' },
+      { id: 'FAIL', en: 'FAIL', zh: '不合格', color: 'red' },
+      { id: 'MINOR', en: 'Minor Defect', zh: '轻微不良', color: 'amber' },
+      { id: 'MAJOR_REWORK', en: 'Major - Rework', zh: '严重不良需返工', color: 'rose' },
+      { id: 'PENDING', en: 'Pending Approval', zh: '待审批', color: 'sky' },
+      { id: 'CONDITIONAL', en: 'Accept & Improve', zh: '暂时接受并后续改善', color: 'indigo' }
+    ];
+
+    // Thuật ngữ lỗi chuẩn chuyên ngành Gỗ, Sofa & Cơ cấu vận hành xuất khẩu Mỹ (Song ngữ Anh - Trung)
+    const FURNITURE_DEFECT_PRESETS = [
+      { label: 'OK / 合格 (No Defect / Smooth Function)', val: 'OK / No Defect & Smooth Function (合格 / 无不良 / 运作顺畅)' },
+      { label: 'Recliner / Motion Jam / 功能架卡顿异响', val: 'Recliner / Power motion mechanism jam or abnormal noise (功能架电动/手动开合卡顿或异响)' },
+      { label: 'Drawer Slide / Door / 抽屉滑轨柜门不顺', val: 'Drawer slide sticking / Door alignment & soft-close fail (抽屉滑轨卡顿 / 柜门歪斜或缓冲失效)' },
+      { label: 'Swivel / Rocking / 旋转摇椅异响不稳', val: 'Swivel / Glider base squeaking or uneven tilt (旋转/摇椅底座异响或倾斜不稳)' },
+      { label: 'Wood Moisture / 木材含水率超标', val: 'Wood moisture out of spec > 8-10% (木材含水率超标)' },
+      { label: 'Open Joint / 拼缝开裂胶线', val: 'Open joint / Visible glue line / Gap (拼缝开裂 / 胶线明显 / 缝隙过大)' },
+      { label: 'Scratch / Dent / 表面刮伤压痕', val: 'Scratch / Dent / Chip on wood surface (木质表面刮伤 / 压痕 / 崩边)' },
+      { label: 'Color Shading / 色差与色板不符', val: 'Color shading / Off-color vs Master Panel (色差 / 与标准色板不符)' },
+      { label: 'Finish / Sanding / 油漆橘皮打磨粗糙', val: 'Rough sanding / Orange peel / Dust in finish (打磨粗糙 / 油漆橘皮 / 颗粒)' },
+      { label: 'Sofa Stitching / 车缝跳线歪斜起皱', val: 'Stitching defect / Puckering / Uneven seam (车缝跳线 / 起皱 / 线迹歪斜)' },
+      { label: 'Fabric / Leather / 面料真皮色差瑕疵', val: 'Fabric / Leather grain mismatch / Scuff / Stain (面料或真皮纹理不符 / 擦伤 / 污渍)' },
+      { label: 'Foam / Cushion / 海绵塌陷坐垫起皱', val: 'Foam density low / Cushion wrinkle / Shape issue (海绵密度不足 / 坐垫塌陷起皱)' },
+      { label: 'Frame / Hardware / 木架摇晃五金异常', val: 'Frame wobble / Loose hardware / Exposed staples (木架结构摇晃 / 五金松动 / 枪钉外露)' },
+      { label: 'Dimension / 尺寸超差', val: 'Dimension out of tolerance vs Technical Drawing (实际尺寸超出图纸公差)' },
+      { label: 'CARB / Prop 65 / 环保标签麦头错误', val: 'Missing CARB P2 / TSCA Title VI / Prop 65 / Shipping mark error (环保标签缺失 / 麦头错误)' },
+      { label: 'Packaging / ISTA / 包装护角跌落不良', val: 'Insufficient corner protection / Carton damaged / ISTA drop fail (护角保护不足 / 纸箱破损 / 跌落测试不良)' }
+    ];
+
+    let slotsPerPage = 8; // Mặc định 8 ô = 2 hàng x 4 cột ngang
+    let companyLogoUrl = null;
+    let selectedEvaluation = 'PASS';
+    let isCoverFit = false;
+
+    // Mỗi slot hỗ trợ Ảnh ('image') hoặc Video ngắn ('video') kèm link cloud + QR code khi xuất PDF
+    let photoPages = [
+      createEmptyPage('Inspection Photos & Operation Videos - Part 1 / 检验照片及运作视频 - 第 1 部分', 8)
+    ];
+
+    let targetPageIndexForBatch = null;
+    let targetSlotLocation = null;
+    let editingVideoLinkLocation = null;
+
+    function createEmptySlot() {
+      return {
+        mediaType: 'image', // 'image' | 'video'
+        imgUrl: null,
+        videoUrl: null,
+        videoPoster: null,
+        videoShareUrl: '',
+        videoQrDataUrl: null,
+        videoName: '',
+        defectNote: ''
+      };
+    }
+
+    function createEmptyPage(defaultTitle = '', count = slotsPerPage) {
+      return {
+        title: defaultTitle,
+        slots: Array.from({ length: count }, () => createEmptySlot())
+      };
+    }
+
+    document.getElementById('infoDate').valueAsDate = new Date();
+
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = message;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 3400);
+    }
+
+    // ==================== TẠO MÃ QR TỪ LINK VIDEO ====================
+    function generateQrCodeDataUrl(urlText) {
+      return new Promise((resolve) => {
+        if (!urlText || !window.QRCode) return resolve(null);
+        try {
+          const tempDiv = document.createElement('div');
+          tempDiv.style.position = 'fixed';
+          tempDiv.style.left = '-9999px';
+          document.body.appendChild(tempDiv);
+
+          new QRCode(tempDiv, {
+            text: urlText,
+            width: 140,
+            height: 140,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+
+          setTimeout(() => {
+            const canvas = tempDiv.querySelector('canvas');
+            const img = tempDiv.querySelector('img');
+            let dataUrl = null;
+            if (canvas) {
+              dataUrl = canvas.toDataURL('image/png');
+            } else if (img && img.src) {
+              dataUrl = img.src;
+            }
+            document.body.removeChild(tempDiv);
+            resolve(dataUrl);
+          }, 80);
+        } catch (_) {
+          resolve(null);
+        }
+      });
+    }
+
+    // ==================== INDEXEDDB AUTO-SAVE ====================
+    const DB_NAME = 'GlobalFurnitureQC_Landscape_DB_v6';
+    const STORE_NAME = 'reports';
+    let autoSaveTimer = null;
+
+    function openReportDB() {
+      return new Promise((resolve, reject) => {
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function scheduleAutoSave() {
+      const badge = document.getElementById('autoSaveBadge');
+      if (badge) {
+        badge.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving... / 保存中...';
+      }
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(saveStateToIndexedDB, 650);
+    }
+
+    async function saveStateToIndexedDB() {
+      try {
+        const db = await openReportDB();
+        const payload = buildReportPayload();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(payload, 'current_draft');
+        tx.oncomplete = () => {
+          const badge = document.getElementById('autoSaveBadge');
+          if (badge) {
+            badge.innerHTML = '<i class="fa-solid fa-check-circle"></i> Auto-Saved / 已自动保存';
+          }
+        };
+      } catch (err) {
+        console.warn('AutoSave warning:', err);
+      }
+    }
+
+    async function loadStateFromIndexedDB() {
+      try {
+        const db = await openReportDB();
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('current_draft');
+        req.onsuccess = () => {
+          if (req.result) {
+            applyReportPayload(req.result, false);
+          }
+        };
+      } catch (_) {}
+    }
+
+    function buildReportPayload() {
+      return {
+        version: '6.0',
+        savedAt: new Date().toISOString(),
+        slotsPerPage,
+        companyLogoUrl,
+        isCoverFit,
+        selectedEvaluation,
+        generalInfo: {
+          reportType: document.getElementById('reportTypeSelect').value,
+          reportTitle: document.getElementById('reportMainTitle').value,
+          customer: document.getElementById('infoCustomer').value,
+          vendor: document.getElementById('infoVendor').value,
+          po: document.getElementById('infoPO').value,
+          date: document.getElementById('infoDate').value,
+          item: document.getElementById('infoItem').value,
+          auditBy: document.getElementById('infoAuditBy').value,
+          remark: document.getElementById('infoRemark').value
+        },
+        photoPages
+      };
+    }
+
+    function applyReportPayload(parsed, notify = true) {
+      const info = parsed.generalInfo || {};
+      if (info.reportType) document.getElementById('reportTypeSelect').value = info.reportType;
+      if (info.reportTitle) document.getElementById('reportMainTitle').value = info.reportTitle;
+      document.getElementById('infoCustomer').value = info.customer ?? 'GLOBAL FURNITURE USA';
+      document.getElementById('infoVendor').value = info.vendor ?? '';
+      document.getElementById('infoPO').value = info.po ?? '';
+      document.getElementById('infoDate').value = info.date ?? '';
+      document.getElementById('infoItem').value = info.item ?? '';
+      document.getElementById('infoAuditBy').value = info.auditBy ?? 'Jack Dinh (Đinh Tấn Phú)';
+      document.getElementById('infoRemark').value = info.remark ?? '';
+
+      selectedEvaluation = parsed.selectedEvaluation || 'PASS';
+      slotsPerPage = Number(parsed.slotsPerPage) || 8;
+      document.getElementById('slotsPerPageSelect').value = String(slotsPerPage);
+
+      isCoverFit = Boolean(parsed.isCoverFit);
+      document.getElementById('fitToggleText').textContent = isCoverFit ? 'Fit: Cover' : 'Fit: Contain';
+
+      if (Array.isArray(parsed.photoPages) && parsed.photoPages.length > 0) {
+        photoPages = parsed.photoPages.map((p, idx) => ({
+          title: p.title || `Inspection Photos & Operation Videos - Part ${idx + 1} / 检验照片及运作视频 - 第 ${idx + 1} 部分`,
+          slots: Array.isArray(p.slots) && p.slots.length > 0
+            ? p.slots.map(s => ({
+                mediaType: s.mediaType || (s.videoUrl || s.videoShareUrl ? 'video' : 'image'),
+                imgUrl: s.imgUrl || null,
+                videoUrl: s.videoUrl || null,
+                videoPoster: s.videoPoster || null,
+                videoShareUrl: s.videoShareUrl || '',
+                videoQrDataUrl: s.videoQrDataUrl || null,
+                videoName: s.videoName || '',
+                defectNote: s.defectNote || ''
+              }))
+            : Array.from({ length: slotsPerPage }, () => createEmptySlot())
+        }));
+      }
+
+      companyLogoUrl = parsed.companyLogoUrl || null;
+      renderEvaluationOptions();
+      applyCompanyLogoUI();
+      renderAllPhotoPages();
+      if (notify) showToast('Report restored! / 报告数据已成功导入！');
+    }
+
+    // ==================== RENDER 6 Ô ĐÁNH GIÁ TRẠNG THÁI ====================
+    function renderEvaluationOptions() {
+      const grid = document.getElementById('evaluationOptionsGrid');
+      grid.innerHTML = '';
+
+      const colorStyles = {
+        emerald: { active: 'bg-emerald-50 border-emerald-600 text-emerald-900 ring-1 ring-emerald-600', icon: 'text-emerald-600' },
+        red: { active: 'bg-red-50 border-red-600 text-red-900 ring-1 ring-red-600', icon: 'text-red-600' },
+        amber: { active: 'bg-amber-50 border-amber-500 text-amber-900 ring-1 ring-amber-500', icon: 'text-amber-600' },
+        rose: { active: 'bg-rose-50 border-rose-600 text-rose-900 ring-1 ring-rose-600', icon: 'text-rose-600' },
+        sky: { active: 'bg-sky-50 border-sky-600 text-sky-900 ring-1 ring-sky-600', icon: 'text-sky-600' },
+        indigo: { active: 'bg-indigo-50 border-indigo-600 text-indigo-900 ring-1 ring-indigo-600', icon: 'text-indigo-600' }
+      };
+
+      EVALUATION_OPTIONS.forEach(opt => {
+        const isChecked = selectedEvaluation === opt.id;
+        const style = colorStyles[opt.color];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `flex items-center gap-1.5 px-2 py-1.5 rounded-md border text-left transition cursor-pointer ${
+          isChecked ? style.active : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'
+        }`;
+        btn.innerHTML = `
+          <i class="fa-solid ${isChecked ? 'fa-square-check ' + style.icon : 'fa-regular fa-square text-slate-400'} text-sm shrink-0"></i>
+          <div class="leading-tight min-w-0">
+            <div class="text-[11px] font-extrabold truncate">${opt.en}</div>
+            <div class="text-[10px] font-semibold opacity-85 truncate">${opt.zh}</div>
+          </div>
+        `;
+        btn.onclick = () => {
+          selectedEvaluation = opt.id;
+          renderEvaluationOptions();
+          scheduleAutoSave();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function applyReportTypeTemplate(val) {
+      if (!val) return;
+      document.getElementById('reportMainTitle').value = val;
+      scheduleAutoSave();
+    }
+
+    // ==================== NÉN ẢNH THÔNG MINH GIỮ ĐỘ NÉT CAO ====================
+    function getCompressionConfig() {
+      const preset = document.getElementById('photoCompressPreset')?.value || 'balanced';
+      if (preset === 'compact') return { maxSide: 1100, quality: 0.74 };
+      if (preset === 'sharp') return { maxSide: 1800, quality: 0.88 };
+      return { maxSide: 1400, quality: 0.82 };
+    }
+
+    function updateCompressPresetLabel() {
+      const cfg = getCompressionConfig();
+      showToast(`Photo compression: max ${cfg.maxSide}px, quality ${Math.round(cfg.quality * 100)}%`);
+    }
+
+    function compressDataUrl(rawDataUrl, maxSide = 1400, quality = 0.82, preservePng = false) {
+      return new Promise((resolve) => {
+        if (!rawDataUrl || typeof rawDataUrl !== 'string') return resolve(null);
+        const isPng = preservePng && rawDataUrl.startsWith('data:image/png');
+        const img = new Image();
+        img.onload = function() {
+          let w = img.width;
+          let h = img.height;
+          if (!w || !h) return resolve(rawDataUrl);
+
+          if (w > maxSide || h > maxSide) {
+            const ratio = Math.min(maxSide / w, maxSide / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+
+          if (!isPng) {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+          } else {
+            ctx.clearRect(0, 0, w, h);
+          }
+
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, w, h);
+
+          try {
+            const out = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality);
+            resolve(out.length < rawDataUrl.length ? out : rawDataUrl);
+          } catch (_) {
+            resolve(rawDataUrl);
+          }
+        };
+        img.onerror = () => resolve(rawDataUrl);
+        img.src = rawDataUrl;
+      });
+    }
+
+    function readAndCompressImageFile(file, customMaxSide = null, customQuality = null, preservePng = false) {
+      return new Promise((resolve) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = async function(ev) {
+          const cfg = getCompressionConfig();
+          const maxSide = customMaxSide ?? cfg.maxSide;
+          const quality = customQuality ?? cfg.quality;
+          const compressed = await compressDataUrl(ev.target.result, maxSide, quality, preservePng);
+          resolve(compressed);
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ==================== XỬ LÝ VIDEO NGẮN + THUMBNAIL + LINK & QR CODE CHO PDF ====================
+    function createDefaultVideoPoster(durationSec = 0) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 360;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 640, 360);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(12, 12, 616, 336);
+
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath();
+      ctx.arc(320, 155, 42, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(308, 136);
+      ctx.lineTo(308, 174);
+      ctx.lineTo(342, 155);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = 'bold 20px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      const durText = durationSec ? ` (${Math.round(durationSec)}s)` : '';
+      ctx.fillText(`OPERATION VIDEO CLIP${durText}`, 320, 232);
+      ctx.font = '14px Arial, sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('Click or scan QR code to watch video / 点击或扫码观看视频', 320, 260);
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+
+    function extractVideoPosterAndMeta(videoDataUrl) {
+      return new Promise((resolve) => {
+        const video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+
+        let resolved = false;
+        const finish = (posterUrl, durationSec = 0) => {
+          if (resolved) return;
+          resolved = true;
+          resolve({ posterUrl: posterUrl || createDefaultVideoPoster(durationSec), durationSec });
+        };
+
+        video.onloadeddata = () => {
+          const seekTarget = Math.min(0.4, (video.duration || 1) / 2);
+          try {
+            video.currentTime = seekTarget;
+          } catch (_) {
+            captureFrame();
+          }
+        };
+
+        const captureFrame = () => {
+          try {
+            const vw = video.videoWidth || 640;
+            const vh = video.videoHeight || 360;
+            const maxSide = 960;
+            const ratio = Math.min(1, maxSide / Math.max(vw, vh));
+            const cw = Math.round(vw * ratio);
+            const ch = Math.round(vh * ratio);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = cw;
+            canvas.height = ch;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, cw, ch);
+
+            // Huy hiệu VIDEO PLAY ở góc trên bên trái
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(10, 10, 165, 30);
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.moveTo(22, 18);
+            ctx.lineTo(22, 32);
+            ctx.lineTo(34, 25);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 13px Arial, sans-serif';
+            const durText = video.duration && isFinite(video.duration) ? ` (${Math.round(video.duration)}s)` : '';
+            ctx.fillText(`WATCH VIDEO${durText}`, 40, 29);
+
+            const poster = canvas.toDataURL('image/jpeg', 0.85);
+            finish(poster, video.duration || 0);
+          } catch (_) {
+            finish(null, video.duration || 0);
+          }
+        };
+
+        video.onseeked = captureFrame;
+        video.onerror = () => finish(null, 0);
+        setTimeout(() => finish(null, 0), 4000);
+
+        video.src = videoDataUrl;
+      });
+    }
+
+    async function loadVideoFileToSlot(file, pageIdx, slotIdx) {
+      if (!file) return;
+      const maxMB = 35;
+      if (file.size > maxMB * 1024 * 1024) {
+        showToast(`Video is ${(file.size / 1024 / 1024).toFixed(1)}MB. Recommend under ${maxMB}MB for smooth auto-save. / 视频较大，建议控制在 ${maxMB}MB 以内。`);
+      } else {
+        showToast('Processing operation video & generating PDF thumbnail... / 正在导入运作视频并生成缩略图...');
+      }
+
+      const reader = new FileReader();
+      reader.onload = async function(ev) {
+        const videoDataUrl = ev.target.result;
+        const { posterUrl, durationSec } = await extractVideoPosterAndMeta(videoDataUrl);
+        const slot = photoPages[pageIdx].slots[slotIdx];
+        slot.mediaType = 'video';
+        slot.videoUrl = videoDataUrl;
+        slot.videoPoster = posterUrl;
+        slot.videoName = file.name || 'Operation_Video.mp4';
+        slot.imgUrl = null;
+
+        if (!slot.defectNote.trim()) {
+          const secLabel = durationSec ? ` (${Math.round(durationSec)}s)` : '';
+          slot.defectNote = `Function / Operation Video Check${secLabel} - OK / 功能运作视频测试 - 正常`;
+        }
+
+        renderAllPhotoPages();
+        scheduleAutoSave();
+        showToast('Video inserted! Click "Link/QR" on the video to attach a clickable PDF link. / 视频已导入！可点击“Link/QR”绑定PDF观看链接。');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Modal quản lý Link Cloud & QR Code cho Video trên PDF/Word
+    function openVideoLinkModal(pageIdx, slotIdx) {
+      const slot = photoPages[pageIdx]?.slots[slotIdx];
+      if (!slot) return;
+      editingVideoLinkLocation = { pageIdx, slotIdx };
+      document.getElementById('videoShareUrlInput').value = slot.videoShareUrl || '';
+      const modal = document.getElementById('videoLinkModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('videoShareUrlInput').focus(), 50);
+    }
+
+    function closeVideoLinkModal() {
+      const modal = document.getElementById('videoLinkModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingVideoLinkLocation = null;
+    }
+
+    async function saveVideoShareLink() {
+      if (!editingVideoLinkLocation) return;
+      const { pageIdx, slotIdx } = editingVideoLinkLocation;
+      const rawUrl = document.getElementById('videoShareUrlInput').value.trim();
+
+      if (!rawUrl) {
+        await clearVideoShareLink();
+        return;
+      }
+
+      const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : ('https://' + rawUrl);
+      const qrDataUrl = await generateQrCodeDataUrl(normalizedUrl);
+
+      const slot = photoPages[pageIdx].slots[slotIdx];
+      slot.mediaType = 'video';
+      slot.videoShareUrl = normalizedUrl;
+      slot.videoQrDataUrl = qrDataUrl;
+      if (!slot.videoPoster && !slot.videoUrl) {
+        slot.videoPoster = createDefaultVideoPoster(0);
+      }
+      if (!slot.defectNote.trim()) {
+        slot.defectNote = 'Function / Operation Video Check - OK (Click image or scan QR to play) / 功能运作视频测试 - 正常';
+      }
+
+      closeVideoLinkModal();
+      renderAllPhotoPages();
+      scheduleAutoSave();
+      showToast('Video link & QR code attached for PDF/Word! / 视频链接与二维码已绑定！');
+    }
+
+    async function clearVideoShareLink() {
+      if (!editingVideoLinkLocation) return;
+      const { pageIdx, slotIdx } = editingVideoLinkLocation;
+      const slot = photoPages[pageIdx].slots[slotIdx];
+      slot.videoShareUrl = '';
+      slot.videoQrDataUrl = null;
+      if (!slot.videoUrl && !slot.imgUrl) {
+        slot.mediaType = 'image';
+        slot.videoPoster = null;
+      }
+      closeVideoLinkModal();
+      renderAllPhotoPages();
+      scheduleAutoSave();
+      showToast('Video link removed. / 视频链接已移除。');
+    }
+
+    // ==================== LOGO CÔNG TY ====================
+    function applyCompanyLogoUI() {
+      const coverBox = document.getElementById('coverLogoContainer');
+      const coverPlaceholder = document.getElementById('coverLogoPlaceholder');
+      const coverImg = document.getElementById('coverLogoImg');
+      const removeBtn = document.getElementById('removeLogoBtn');
+
+      if (companyLogoUrl) {
+        coverBox.classList.remove('logo-box-empty', 'border-dashed', 'border-slate-300', 'bg-slate-50');
+        coverBox.classList.add('border-solid', 'border-slate-200', 'bg-white');
+        coverPlaceholder.classList.add('hidden');
+        coverImg.src = companyLogoUrl;
+        coverImg.classList.remove('hidden');
+        removeBtn.classList.remove('hidden');
+        removeBtn.classList.add('flex');
+      } else {
+        coverBox.classList.add('logo-box-empty', 'border-dashed', 'border-slate-300', 'bg-slate-50');
+        coverBox.classList.remove('border-solid', 'border-slate-200', 'bg-white');
+        coverPlaceholder.classList.remove('hidden');
+        coverImg.src = '';
+        coverImg.classList.add('hidden');
+        removeBtn.classList.add('hidden');
+        removeBtn.classList.remove('flex');
+      }
+    }
+
+    document.getElementById('logoFileInput').addEventListener('change', async function(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const result = await readAndCompressImageFile(file, 600, 0.92, true);
+      if (result) {
+        companyLogoUrl = result;
+        applyCompanyLogoUI();
+        renderAllPhotoPages();
+        scheduleAutoSave();
+        showToast('Company logo updated! / 公司标志已更新！');
+      }
+      this.value = '';
+    });
+
+    function removeCompanyLogo(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      companyLogoUrl = null;
+      applyCompanyLogoUI();
+      renderAllPhotoPages();
+      scheduleAutoSave();
+      showToast('Company logo removed. / 公司标志已移除。');
+    }
+
+    // ==================== CAMERA CHỤP TRỰC TIẾP & LƯU VÀO THIẾT BỊ ====================
+    function saveDataUrlToDevice(dataUrl, filenamePrefix = 'QC_Photo') {
+      try {
+        const a = document.createElement('a');
+        const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        a.href = dataUrl;
+        a.download = `${filenamePrefix}_${ts}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('Photo saved to device! / 照片已保存到设备！');
+      } catch (_) {}
+    }
+
+    function isSlotEmpty(slot) {
+      return !slot.imgUrl && !slot.videoUrl && !slot.videoShareUrl;
+    }
+
+    // Nút Camera trên thanh công cụ (tự điền vào ô trống kế tiếp)
+    document.getElementById('cameraCaptureInput').addEventListener('change', async function(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const compressed = await readAndCompressImageFile(file);
+      if (!compressed) return;
+
+      let placed = false;
+      for (let pIdx = 0; pIdx < photoPages.length; pIdx++) {
+        const emptyIdx = photoPages[pIdx].slots.findIndex(s => isSlotEmpty(s));
+        if (emptyIdx !== -1) {
+          photoPages[pIdx].slots[emptyIdx].mediaType = 'image';
+          photoPages[pIdx].slots[emptyIdx].imgUrl = compressed;
+          photoPages[pIdx].slots[emptyIdx].videoUrl = null;
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        const newPage = createEmptyPage(`Inspection Photos & Operation Videos - Part ${photoPages.length + 1} / 检验照片及运作视频 - 第 ${photoPages.length + 1} 部分`, slotsPerPage);
+        newPage.slots[0].mediaType = 'image';
+        newPage.slots[0].imgUrl = compressed;
+        photoPages.push(newPage);
+      }
+
+      renderAllPhotoPages();
+      scheduleAutoSave();
+      showToast('Photo captured & added to report! / 照片已拍摄并插入报告！');
+
+      setTimeout(() => saveDataUrlToDevice(compressed, 'QC_Camera'), 350);
+      this.value = '';
+    });
+
+    // ==================== INSERT-SHAPES (CHỈ LỖI TRỰC TIẾP TRÊN ẢNH) ====================
+    let shapeEditorState = {
+      pageIdx: null,
+      slotIdx: null,
+      baseImage: null,
+      shapes: [],
+      currentTool: 'arrow',
+      isDrawing: false,
+      startX: 0,
+      startY: 0,
+      currentPoints: []
+    };
+
+    function openShapeEditor(pageIdx, slotIdx) {
+      const slot = photoPages[pageIdx]?.slots[slotIdx];
+      if (!slot || !slot.imgUrl) return;
+
+      shapeEditorState.pageIdx = pageIdx;
+      shapeEditorState.slotIdx = slotIdx;
+      shapeEditorState.shapes = [];
+      shapeEditorState.isDrawing = false;
+
+      const img = new Image();
+      img.onload = function() {
+        shapeEditorState.baseImage = img;
+        const canvas = document.getElementById('shapeCanvas');
+        canvas.width = img.naturalWidth || img.width;
+        canvas.height = img.naturalHeight || img.height;
+        redrawShapeCanvas();
+        const modal = document.getElementById('shapeEditorModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      };
+      img.src = slot.imgUrl;
+    }
+
+    function closeShapeEditor() {
+      const modal = document.getElementById('shapeEditorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setShapeTool(tool) {
+      shapeEditorState.currentTool = tool;
+      document.querySelectorAll('.shape-tool-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600');
+        btn.classList.add('bg-slate-700');
+      });
+      const activeBtn = document.getElementById('tool-' + tool);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-700');
+        activeBtn.classList.add('bg-blue-600');
+      }
+    }
+
+    function getCanvasCoords(e) {
+      const canvas = document.getElementById('shapeCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
+    }
+
+    function drawArrowOnCtx(ctx, fromX, fromY, toX, toY, color, lineWidth) {
+      const headlen = Math.max(18, lineWidth * 4.2);
+      const dx = toX - fromX;
+      const dy = toY - fromY;
+      const angle = Math.atan2(dy, dx);
+
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawSingleShape(ctx, s) {
+      ctx.save();
+      ctx.strokeStyle = s.color;
+      ctx.fillStyle = s.color;
+      ctx.lineWidth = s.lineWidth;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (s.type === 'arrow') {
+        drawArrowOnCtx(ctx, s.x1, s.y1, s.x2, s.y2, s.color, s.lineWidth);
+      } else if (s.type === 'rect') {
+        ctx.strokeRect(s.x1, s.y1, s.x2 - s.x1, s.y2 - s.y1);
+      } else if (s.type === 'circle') {
+        const rx = Math.abs(s.x2 - s.x1) / 2;
+        const ry = Math.abs(s.y2 - s.y1) / 2;
+        const cx = (s.x1 + s.x2) / 2;
+        const cy = (s.y1 + s.y2) / 2;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (s.type === 'freehand' && s.points && s.points.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(s.points[0].x, s.points[0].y);
+        for (let i = 1; i < s.points.length; i++) {
+          ctx.lineTo(s.points[i].x, s.points[i].y);
+        }
+        ctx.stroke();
+      } else if (s.type === 'text' && s.text) {
+        const fontSize = Math.max(24, s.lineWidth * 6);
+        ctx.font = `bold ${fontSize}px Inter, Noto Sans SC, sans-serif`;
+        const metrics = ctx.measureText(s.text);
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
+        ctx.fillRect(s.x1 - 6, s.y1 - fontSize, metrics.width + 12, fontSize + 10);
+        ctx.fillStyle = s.color;
+        ctx.fillText(s.text, s.x1, s.y1);
+      }
+      ctx.restore();
+    }
+
+    function redrawShapeCanvas(previewShape = null) {
+      const canvas = document.getElementById('shapeCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (shapeEditorState.baseImage) {
+        ctx.drawImage(shapeEditorState.baseImage, 0, 0, canvas.width, canvas.height);
+      }
+      shapeEditorState.shapes.forEach(s => drawSingleShape(ctx, s));
+      if (previewShape) drawSingleShape(ctx, previewShape);
+    }
+
+    const shapeCanvasEl = document.getElementById('shapeCanvas');
+
+    function handleShapePointerDown(e) {
+      e.preventDefault();
+      const pos = getCanvasCoords(e);
+      const color = document.getElementById('shapeColorPicker').value;
+      const scaleFactor = Math.max(1, shapeCanvasEl.width / 800);
+      const lineWidth = Number(document.getElementById('shapeStrokeWidth').value) * scaleFactor;
+
+      if (shapeEditorState.currentTool === 'text') {
+        const label = prompt('Enter defect callout text / 输入标注文字 (e.g. Scratch / 刮伤):');
+        if (label && label.trim()) {
+          shapeEditorState.shapes.push({
+            type: 'text',
+            x1: pos.x,
+            y1: pos.y,
+            text: label.trim(),
+            color,
+            lineWidth
+          });
+          redrawShapeCanvas();
+        }
+        return;
+      }
+
+      shapeEditorState.isDrawing = true;
+      shapeEditorState.startX = pos.x;
+      shapeEditorState.startY = pos.y;
+      shapeEditorState.currentPoints = [pos];
+    }
+
+    function handleShapePointerMove(e) {
+      if (!shapeEditorState.isDrawing) return;
+      e.preventDefault();
+      const pos = getCanvasCoords(e);
+      const color = document.getElementById('shapeColorPicker').value;
+      const scaleFactor = Math.max(1, shapeCanvasEl.width / 800);
+      const lineWidth = Number(document.getElementById('shapeStrokeWidth').value) * scaleFactor;
+
+      if (shapeEditorState.currentTool === 'freehand') {
+        shapeEditorState.currentPoints.push(pos);
+        redrawShapeCanvas({
+          type: 'freehand',
+          points: shapeEditorState.currentPoints,
+          color,
+          lineWidth
+        });
+      } else {
+        redrawShapeCanvas({
+          type: shapeEditorState.currentTool,
+          x1: shapeEditorState.startX,
+          y1: shapeEditorState.startY,
+          x2: pos.x,
+          y2: pos.y,
+          color,
+          lineWidth
+        });
+      }
+    }
+
+    function handleShapePointerUp(e) {
+      if (!shapeEditorState.isDrawing) return;
+      shapeEditorState.isDrawing = false;
+      const color = document.getElementById('shapeColorPicker').value;
+      const scaleFactor = Math.max(1, shapeCanvasEl.width / 800);
+      const lineWidth = Number(document.getElementById('shapeStrokeWidth').value) * scaleFactor;
+
+      if (shapeEditorState.currentTool === 'freehand') {
+        if (shapeEditorState.currentPoints.length > 1) {
+          shapeEditorState.shapes.push({
+            type: 'freehand',
+            points: [...shapeEditorState.currentPoints],
+            color,
+            lineWidth
+          });
+        }
+      } else {
+        const lastPt = e.changedTouches
+          ? (() => {
+              const rect = shapeCanvasEl.getBoundingClientRect();
+              return {
+                x: ((e.changedTouches[0].clientX - rect.left) / rect.width) * shapeCanvasEl.width,
+                y: ((e.changedTouches[0].clientY - rect.top) / rect.height) * shapeCanvasEl.height
+              };
+            })()
+          : getCanvasCoords(e);
+
+        shapeEditorState.shapes.push({
+          type: shapeEditorState.currentTool,
+          x1: shapeEditorState.startX,
+          y1: shapeEditorState.startY,
+          x2: lastPt.x,
+          y2: lastPt.y,
+          color,
+          lineWidth
+        });
+      }
+      redrawShapeCanvas();
+    }
+
+    shapeCanvasEl.addEventListener('mousedown', handleShapePointerDown);
+    shapeCanvasEl.addEventListener('mousemove', handleShapePointerMove);
+    window.addEventListener('mouseup', handleShapePointerUp);
+
+    shapeCanvasEl.addEventListener('touchstart', handleShapePointerDown, { passive: false });
+    shapeCanvasEl.addEventListener('touchmove', handleShapePointerMove, { passive: false });
+    shapeCanvasEl.addEventListener('touchend', handleShapePointerUp);
+
+    function undoShape() {
+      shapeEditorState.shapes.pop();
+      redrawShapeCanvas();
+    }
+
+    function clearShapes() {
+      shapeEditorState.shapes = [];
+      redrawShapeCanvas();
+    }
+
+    function saveShapeEditor() {
+      const { pageIdx, slotIdx } = shapeEditorState;
+      if (pageIdx === null || slotIdx === null) return;
+      const cfg = getCompressionConfig();
+      const mergedDataUrl = shapeCanvasEl.toDataURL('image/jpeg', cfg.quality);
+      photoPages[pageIdx].slots[slotIdx].imgUrl = mergedDataUrl;
+      closeShapeEditor();
+      renderAllPhotoPages();
+      scheduleAutoSave();
+      showToast('Defect shapes applied to photo! / 标注图形已保存到照片！');
+    }
+
+    // ==================== QUẢN LÝ TRANG ẢNH & VIDEO (4 CỘT NGANG) ====================
+    function changeSlotsPerPage(val) {
+      slotsPerPage = Number(val) || 8;
+      const allExistingSlots = [];
+      photoPages.forEach(p => {
+        p.slots.forEach(s => {
+          if (!isSlotEmpty(s) || (s.defectNote && s.defectNote.trim() !== '')) {
+            allExistingSlots.push(s);
+          }
+        });
+      });
+
+      const pageCount = Math.max(1, Math.ceil(allExistingSlots.length / slotsPerPage));
+      const newPages = [];
+      for (let p = 0; p < pageCount; p++) {
+        const oldTitle = photoPages[p]?.title || `Inspection Photos & Operation Videos - Part ${p + 1} / 检验照片及运作视频 - 第 ${p + 1} 部分`;
+        const pageSlots = [];
+        for (let s = 0; s < slotsPerPage; s++) {
+          const item = allExistingSlots[p * slotsPerPage + s];
+          pageSlots.push(item ? item : createEmptySlot());
+        }
+        newPages.push({ title: oldTitle, slots: pageSlots });
+      }
+      photoPages = newPages;
+      renderAllPhotoPages();
+      scheduleAutoSave();
+    }
+
+    function addSlotToPage(pageIdx) {
+      photoPages[pageIdx].slots.push(createEmptySlot());
+      renderAllPhotoPages();
+      scheduleAutoSave();
+    }
+
+    function removeSlotFromPage(pageIdx, slotIdx) {
+      if (photoPages[pageIdx].slots.length <= 1) {
+        photoPages[pageIdx].slots[0] = createEmptySlot();
+      } else {
+        photoPages[pageIdx].slots.splice(slotIdx, 1);
+      }
+      renderAllPhotoPages();
+      scheduleAutoSave();
+    }
+
+    function getMetaSummaryText() {
+      const dateVal = document.getElementById('infoDate').value || '---';
+      const itemVal = document.getElementById('infoItem').value.trim() || '---';
+      const poVal = document.getElementById('infoPO').value.trim() || '---';
+      return `Date: ${dateVal} | Item: ${itemVal} | PO: ${poVal}`;
+    }
+
+    function syncMetaToPhotoSlides() {
+      const summary = getMetaSummaryText();
+      document.querySelectorAll('.slide-meta-ref').forEach(el => {
+        el.textContent = summary;
+      });
+    }
+
+    function updateCountersAndBadges() {
+      const totalPages = 1 + photoPages.length;
+      document.getElementById('coverPageBadge').textContent = `PAGE 1 / ${totalPages} (第 1 / ${totalPages} 页)`;
+
+      const totalSlots = photoPages.reduce((sum, p) => sum + p.slots.length, 0);
+      const photoCount = photoPages.reduce((sum, p) => sum + p.slots.filter(s => s.imgUrl !== null).length, 0);
+      const videoCount = photoPages.reduce((sum, p) => sum + p.slots.filter(s => s.videoUrl !== null || Boolean(s.videoShareUrl)).length, 0);
+
+      document.getElementById('photoSummaryStats').textContent =
+        `Media Pages / 媒体页数: ${photoPages.length} (${photoCount} photos, ${videoCount} videos / ${totalSlots} slots)`;
+    }
+
+    function prepareSlotTarget(pageIdx, slotIdx) {
+      targetSlotLocation = { pageIdx, slotIdx };
+    }
+
+    function renderAllPhotoPages() {
+      const wrapper = document.getElementById('photoSlidesWrapper');
+      wrapper.innerHTML = '';
+
+      const totalPages = 1 + photoPages.length;
+      const metaText = getMetaSummaryText();
+
+      photoPages.forEach((page, pageIdx) => {
+        const pageNumber = pageIdx + 2;
+        const pageEl = document.createElement('div');
+        pageEl.className = 'landscape-page';
+
+        const headerEl = document.createElement('div');
+        headerEl.className = 'flex flex-wrap items-center justify-between border-b-2 border-blue-900 pb-2 mb-2.5 gap-2';
+
+        const logoSnippet = companyLogoUrl
+          ? `<img src="${companyLogoUrl}" alt="Logo" class="h-7 max-w-[92px] object-contain rounded border border-slate-200 bg-white px-1 shrink-0">`
+          : '';
+
+        headerEl.innerHTML = `
+          <div class="flex items-center gap-2.5 flex-1 min-w-0">
+            ${logoSnippet}
+            <div class="w-1.5 h-7 bg-blue-900 rounded-sm shrink-0"></div>
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              <span class="text-xs font-extrabold text-blue-900 uppercase tracking-wider shrink-0">MEDIA REPORT / 检验媒体 •</span>
+              <input type="text" value="${escapeHtml(page.title)}"
+                oninput="updatePageTitle(${pageIdx}, this.value)"
+                placeholder="Section title / 输入分部标题 (e.g. Appearance / 外观, Function Test / 功能测试)..."
+                class="text-xs sm:text-sm font-bold text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-blue-700 focus:outline-none px-1 w-full max-w-md">
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <span class="slide-meta-ref text-[11px] font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded">
+              ${escapeHtml(metaText)}
+            </span>
+
+            <button type="button" onclick="addSlotToPage(${pageIdx})"
+              class="no-print bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-2 py-0.5 rounded flex items-center gap-1 transition cursor-pointer"
+              title="Add 1 media box / 增加1个媒体框">
+              <i class="fa-solid fa-plus"></i> Slot
+            </button>
+
+            <label for="pageBatchInput" onclick="targetPageIndexForBatch=${pageIdx}"
+              class="no-print bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-semibold px-2 py-0.5 rounded flex items-center gap-1 transition cursor-pointer select-none"
+              title="Fill this page with photos / 批量导入本页照片">
+              <i class="fa-solid fa-folder-plus"></i> Fill Page
+            </label>
+
+            ${photoPages.length > 1 ? `
+              <button type="button" onclick="requestDeletePage(${pageIdx})"
+                class="no-print bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold px-2 py-0.5 rounded flex items-center gap-1 transition cursor-pointer"
+                title="Delete this page / 删除此页">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            ` : ''}
+
+            <span class="bg-blue-900 text-white text-xs font-bold px-2.5 py-0.5 rounded">
+              Page ${pageNumber} / ${totalPages}
+            </span>
+          </div>
+        `;
+
+        // Lưới ô ngang 4 cột (grid-cols-4) x N hàng
+        const rowCount = Math.ceil(page.slots.length / 4);
+        const gridEl = document.createElement('div');
+        gridEl.className = 'photo-grid-container grid grid-cols-4 gap-2.5 flex-1 min-h-0';
+        gridEl.style.gridTemplateRows = `repeat(${rowCount}, minmax(0, 1fr))`;
+
+        const quickOptionsHtml = `<option value="">+ Defect / 快捷选择</option>` +
+          FURNITURE_DEFECT_PRESETS.map(d => `<option value="${escapeHtml(d.val)}">${escapeHtml(d.label)}</option>`).join('');
+
+        page.slots.forEach((slot, slotIdx) => {
+          const card = document.createElement('div');
+          card.className = 'photo-card';
+
+          card.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            card.classList.add('drag-over');
+          });
+          card.addEventListener('dragleave', () => card.classList.remove('drag-over'));
+          card.addEventListener('drop', (e) => {
+            e.preventDefault();
+            card.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (!file) return;
+            if (file.type.startsWith('video/')) {
+              loadVideoFileToSlot(file, pageIdx, slotIdx);
+            } else if (file.type.startsWith('image/')) {
+              loadSingleImageFile(file, pageIdx, slotIdx);
+            }
+          });
+
+          const dropzone = document.createElement('div');
+          dropzone.className = 'photo-dropzone';
+
+          const actionsBar = document.createElement('div');
+          actionsBar.className = 'slot-actions no-print';
+
+          if (slot.mediaType === 'video' && (slot.videoUrl || slot.videoShareUrl)) {
+            // 1. Trình phát video trực tiếp trên màn hình web (nếu có file video nội bộ)
+            if (slot.videoUrl) {
+              const videoEl = document.createElement('video');
+              videoEl.src = slot.videoUrl;
+              videoEl.controls = true;
+              videoEl.playsInline = true;
+              videoEl.preload = 'metadata';
+              videoEl.className = 'screen-video-el';
+              if (isCoverFit) videoEl.classList.add('fit-cover');
+              videoEl.onclick = (e) => e.stopPropagation();
+              dropzone.appendChild(videoEl);
+            }
+
+            // 2. Khung hiển thị khi in PDF (hoặc khi chỉ dán link video cloud) có siêu liên kết <a href> + mã QR
+            const printWrapper = document.createElement(slot.videoShareUrl ? 'a' : 'div');
+            if (slot.videoShareUrl) {
+              printWrapper.href = slot.videoShareUrl;
+              printWrapper.target = '_blank';
+              printWrapper.rel = 'noopener noreferrer';
+              printWrapper.title = `Open Video: ${slot.videoShareUrl}`;
+            }
+            printWrapper.className = `${slot.videoUrl ? 'print-video-thumb hidden' : 'flex'} w-full h-full relative items-center justify-center bg-slate-900 overflow-hidden`;
+
+            const thumbImg = document.createElement('img');
+            thumbImg.src = slot.videoPoster || createDefaultVideoPoster(0);
+            thumbImg.alt = 'Operation Video Preview';
+            if (isCoverFit) thumbImg.classList.add('fit-cover');
+            printWrapper.appendChild(thumbImg);
+
+            // Nút bấm chỉ thị link mở video & mã QR ở góc dưới khung khi xuất PDF
+            if (slot.videoShareUrl) {
+              const linkOverlay = document.createElement('div');
+              linkOverlay.className = 'absolute bottom-1.5 left-1.5 right-1.5 flex items-end justify-between gap-1.5 pointer-events-none';
+              linkOverlay.innerHTML = `
+                <span class="bg-blue-700/95 text-white text-[9px] font-bold px-2 py-1 rounded shadow flex items-center gap-1">
+                  <i class="fa-solid fa-play"></i> Click to Watch Video / 点击观看视频
+                </span>
+                ${slot.videoQrDataUrl ? `<img src="${slot.videoQrDataUrl}" alt="QR" class="w-11 h-11 rounded bg-white p-0.5 border border-slate-300 shadow">` : ''}
+              `;
+              printWrapper.appendChild(linkOverlay);
+            }
+
+            dropzone.appendChild(printWrapper);
+
+            // Nút gắn Link Cloud + QR Code để xem video trên PDF
+            const linkBtn = document.createElement('button');
+            linkBtn.type = 'button';
+            linkBtn.className = 'slot-btn';
+            linkBtn.style.background = slot.videoShareUrl ? 'rgba(126, 34, 206, 0.92)' : '';
+            linkBtn.innerHTML = `<i class="fa-solid fa-qrcode text-purple-200"></i><span>${slot.videoShareUrl ? 'QR Linked' : 'Link/QR'}</span>`;
+            linkBtn.title = 'Attach Cloud Video Link & QR Code for clickable PDF / 绑定云端视频链接与二维码';
+            linkBtn.onclick = (e) => {
+              e.stopPropagation();
+              openVideoLinkModal(pageIdx, slotIdx);
+            };
+            actionsBar.appendChild(linkBtn);
+
+            // Nút chụp khung hình hiện tại của video làm ảnh đại diện PDF/Word (nếu có video nội bộ)
+            if (slot.videoUrl) {
+              const snapBtn = document.createElement('button');
+              snapBtn.type = 'button';
+              snapBtn.className = 'slot-btn';
+              snapBtn.innerHTML = '<i class="fa-solid fa-camera-rotate text-sky-300"></i><span>Snap</span>';
+              snapBtn.title = 'Capture current video frame for PDF/Word / 截取当前视频画面用于PDF';
+              snapBtn.onclick = (e) => {
+                e.stopPropagation();
+                const vid = dropzone.querySelector('video');
+                if (!vid) return;
+                try {
+                  const vw = vid.videoWidth || 640;
+                  const vh = vid.videoHeight || 360;
+                  const canvas = document.createElement('canvas');
+                  canvas.width = vw;
+                  canvas.height = vh;
+                  const ctx = canvas.getContext('2d');
+                  ctx.drawImage(vid, 0, 0, vw, vh);
+                  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                  ctx.fillRect(10, 10, 145, 28);
+                  ctx.fillStyle = '#ffffff';
+                  ctx.font = 'bold 13px Arial, sans-serif';
+                  ctx.fillText('WATCH VIDEO', 18, 28);
+                  slot.videoPoster = canvas.toDataURL('image/jpeg', 0.85);
+                  thumbImg.src = slot.videoPoster;
+                  scheduleAutoSave();
+                  showToast('Video snapshot updated for PDF/Word! / 视频封面截图已更新！');
+                } catch (_) {}
+              };
+              actionsBar.appendChild(snapBtn);
+            }
+
+            // Nút xóa video khỏi ô
+            const clearVideoBtn = document.createElement('button');
+            clearVideoBtn.type = 'button';
+            clearVideoBtn.className = 'slot-btn danger';
+            clearVideoBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            clearVideoBtn.title = 'Remove video / 移除视频';
+            clearVideoBtn.onclick = (e) => {
+              e.stopPropagation();
+              photoPages[pageIdx].slots[slotIdx] = {
+                ...createEmptySlot(),
+                defectNote: slot.defectNote
+              };
+              renderAllPhotoPages();
+              scheduleAutoSave();
+            };
+            actionsBar.appendChild(clearVideoBtn);
+
+          } else if (slot.imgUrl) {
+            // Hiển thị hình ảnh trong ô
+            const img = document.createElement('img');
+            img.src = slot.imgUrl;
+            img.alt = 'Inspection Photo';
+            if (isCoverFit) img.classList.add('fit-cover');
+            dropzone.appendChild(img);
+
+            // Nút Insert-Shapes chỉ lỗi trực tiếp trên ảnh
+            const shapeBtn = document.createElement('button');
+            shapeBtn.type = 'button';
+            shapeBtn.className = 'slot-btn';
+            shapeBtn.innerHTML = '<i class="fa-solid fa-shapes text-amber-300"></i><span>Shapes</span>';
+            shapeBtn.title = 'Insert Shapes to point out defect / 插入箭头圆圈标注缺陷';
+            shapeBtn.onclick = (e) => {
+              e.stopPropagation();
+              openShapeEditor(pageIdx, slotIdx);
+            };
+            actionsBar.appendChild(shapeBtn);
+
+            // Nút lưu ảnh này về thiết bị
+            const saveImgBtn = document.createElement('button');
+            saveImgBtn.type = 'button';
+            saveImgBtn.className = 'slot-btn';
+            saveImgBtn.innerHTML = '<i class="fa-solid fa-download text-emerald-300"></i>';
+            saveImgBtn.title = 'Save this photo to device / 保存此照片到设备';
+            saveImgBtn.onclick = (e) => {
+              e.stopPropagation();
+              saveDataUrlToDevice(slot.imgUrl, 'QC_Photo');
+            };
+            actionsBar.appendChild(saveImgBtn);
+
+            // Nút xóa ảnh trong ô
+            const clearImgBtn = document.createElement('button');
+            clearImgBtn.type = 'button';
+            clearImgBtn.className = 'slot-btn danger';
+            clearImgBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            clearImgBtn.title = 'Remove photo / 移除照片';
+            clearImgBtn.onclick = (e) => {
+              e.stopPropagation();
+              photoPages[pageIdx].slots[slotIdx].imgUrl = null;
+              renderAllPhotoPages();
+              scheduleAutoSave();
+            };
+            actionsBar.appendChild(clearImgBtn);
+
+          } else {
+            // Ô trống: Tích hợp trực tiếp nút Chụp hình, Chèn hình, Video vận hành và Link/QR
+            const placeholder = document.createElement('div');
+            placeholder.className = 'slot-placeholder flex flex-col items-center justify-center text-slate-500 p-2 text-center select-none w-full h-full gap-1.5';
+            placeholder.innerHTML = `
+              <div class="flex flex-wrap items-center justify-center gap-1.5">
+                <label for="singleSlotCameraInput" onclick="event.stopPropagation(); prepareSlotTarget(${pageIdx}, ${slotIdx});"
+                  class="bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold px-2 py-1 rounded-md flex items-center gap-1 cursor-pointer shadow-xs transition">
+                  <i class="fa-solid fa-camera"></i>
+                  <span>Chụp / 拍照</span>
+                </label>
+                <label for="singleSlotInput" onclick="event.stopPropagation(); prepareSlotTarget(${pageIdx}, ${slotIdx});"
+                  class="bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold px-2 py-1 rounded-md flex items-center gap-1 cursor-pointer shadow-xs transition">
+                  <i class="fa-solid fa-image"></i>
+                  <span>Ảnh / 照片</span>
+                </label>
+                <label for="singleSlotVideoInput" onclick="event.stopPropagation(); prepareSlotTarget(${pageIdx}, ${slotIdx});"
+                  class="bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold px-2 py-1 rounded-md flex items-center gap-1 cursor-pointer shadow-xs transition"
+                  title="Insert short operation / function check video / 插入功能运作检查短视频">
+                  <i class="fa-solid fa-video"></i>
+                  <span>Video / 视频</span>
+                </label>
+              </div>
+              <button type="button" onclick="event.stopPropagation(); openVideoLinkModal(${pageIdx}, ${slotIdx});"
+                class="text-[10px] font-semibold text-purple-700 hover:text-purple-900 underline cursor-pointer">
+                + Paste Drive/YouTube Video Link &amp; QR / 粘贴视频链接
+              </button>
+            `;
+            dropzone.appendChild(placeholder);
+
+            // Nút xóa bớt ô chứa ảnh
+            const removeBoxBtn = document.createElement('button');
+            removeBoxBtn.type = 'button';
+            removeBoxBtn.className = 'slot-btn danger';
+            removeBoxBtn.innerHTML = '<i class="fa-solid fa-minus"></i><span>Box</span>';
+            removeBoxBtn.title = 'Remove this box / 删除此格';
+            removeBoxBtn.onclick = (e) => {
+              e.stopPropagation();
+              removeSlotFromPage(pageIdx, slotIdx);
+            };
+            actionsBar.appendChild(removeBoxBtn);
+          }
+
+          dropzone.appendChild(actionsBar);
+
+          // Ô Note lỗi dưới mỗi ô chứa ảnh/video
+          const defectBox = document.createElement('div');
+          const hasDefectText = slot.defectNote && slot.defectNote.trim() !== '' && !slot.defectNote.startsWith('OK') && !slot.defectNote.includes('- OK');
+          defectBox.className = `flex flex-col border-t px-2 py-1 gap-1 transition-colors shrink-0 ${
+            hasDefectText ? 'bg-red-50/90 border-red-200' : 'bg-rose-50/40 border-slate-200'
+          }`;
+
+          const defectHeader = document.createElement('div');
+          defectHeader.className = 'flex items-center justify-between gap-1';
+
+          const defectTag = document.createElement('span');
+          defectTag.className = `text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded shrink-0 flex items-center gap-1 ${
+            hasDefectText ? 'bg-red-600 text-white' : (slot.mediaType === 'video' ? 'bg-purple-100 text-purple-800' : 'bg-rose-100 text-rose-800')
+          }`;
+          defectTag.innerHTML = slot.mediaType === 'video'
+            ? `<i class="fa-solid fa-video text-[8px]"></i><span>Function Note / 运作记录</span>`
+            : `<i class="fa-solid fa-triangle-exclamation text-[8px]"></i><span>Defect Note / 缺陷描述</span>`;
+
+          const quickSelect = document.createElement('select');
+          quickSelect.className = 'no-print text-[10px] text-slate-600 bg-white border border-slate-300 rounded px-1 py-0.5 focus:outline-none focus:border-blue-700 cursor-pointer max-w-[115px]';
+          quickSelect.innerHTML = quickOptionsHtml;
+
+          defectHeader.appendChild(defectTag);
+          defectHeader.appendChild(quickSelect);
+
+          const defectTextarea = document.createElement('textarea');
+          defectTextarea.rows = 2;
+          defectTextarea.value = slot.defectNote || '';
+          defectTextarea.placeholder = slot.mediaType === 'video'
+            ? 'Enter operation test result / 输入运作测试结果...'
+            : 'Enter defect note / 输入缺陷说明...';
+          defectTextarea.className = `w-full text-[11px] leading-snug bg-transparent focus:outline-none resize-none ${
+            hasDefectText ? 'font-bold text-red-700' : 'font-medium text-slate-700'
+          }`;
+
+          function updateDefectVisualState(val) {
+            photoPages[pageIdx].slots[slotIdx].defectNote = val;
+            const isIssue = val.trim() !== '' && !val.startsWith('OK') && !val.includes('- OK');
+            if (isIssue) {
+              defectBox.className = 'flex flex-col border-t px-2 py-1 gap-1 transition-colors shrink-0 bg-red-50/90 border-red-200';
+              defectTag.className = 'text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded shrink-0 flex items-center gap-1 bg-red-600 text-white';
+              defectTextarea.className = 'w-full text-[11px] leading-snug bg-transparent focus:outline-none resize-none font-bold text-red-700';
+            } else {
+              defectBox.className = 'flex flex-col border-t px-2 py-1 gap-1 transition-colors shrink-0 bg-rose-50/40 border-slate-200';
+              defectTag.className = `text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded shrink-0 flex items-center gap-1 ${
+                slot.mediaType === 'video' ? 'bg-purple-100 text-purple-800' : 'bg-rose-100 text-rose-800'
+              }`;
+              defectTextarea.className = 'w-full text-[11px] leading-snug bg-transparent focus:outline-none resize-none font-medium text-slate-700';
+            }
+            scheduleAutoSave();
+          }
+
+          defectTextarea.oninput = (e) => updateDefectVisualState(e.target.value);
+
+          quickSelect.onchange = (e) => {
+            if (!e.target.value) return;
+            const current = defectTextarea.value.trim();
+            const nextVal = current ? `${current}; ${e.target.value}` : e.target.value;
+            defectTextarea.value = nextVal;
+            updateDefectVisualState(nextVal);
+            e.target.value = '';
+            defectTextarea.focus();
+          };
+
+          defectBox.appendChild(defectHeader);
+          defectBox.appendChild(defectTextarea);
+
+          card.appendChild(dropzone);
+          card.appendChild(defectBox);
+          gridEl.appendChild(card);
+        });
+
+        pageEl.appendChild(headerEl);
+        pageEl.appendChild(gridEl);
+        wrapper.appendChild(pageEl);
+      });
+
+      updateCountersAndBadges();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function updatePageTitle(pageIdx, newTitle) {
+      photoPages[pageIdx].title = newTitle;
+      scheduleAutoSave();
+    }
+
+    function addPhotoPage() {
+      const nextNum = photoPages.length + 1;
+      photoPages.push(createEmptyPage(`Inspection Photos & Operation Videos - Part ${nextNum} / 检验照片及运作视频 - 第 ${nextNum} 部分`, slotsPerPage));
+      renderAllPhotoPages();
+      scheduleAutoSave();
+      setTimeout(() => {
+        const pages = document.querySelectorAll('#photoSlidesWrapper .landscape-page');
+        if (pages.length) pages[pages.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    }
+
+    function toggleImageFit() {
+      isCoverFit = !isCoverFit;
+      document.getElementById('fitToggleText').textContent = isCoverFit ? 'Fit: Cover' : 'Fit: Contain';
+      renderAllPhotoPages();
+      scheduleAutoSave();
+    }
+
+    function sortFilesNaturally(fileList) {
+      return Array.from(fileList)
+        .filter(f => f.type.startsWith('image/'))
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    }
+
+    document.getElementById('globalBatchInput').addEventListener('change', async function(e) {
+      const files = sortFilesNaturally(e.target.files);
+      if (!files.length) return;
+
+      let emptyTargets = [];
+      photoPages.forEach((page, pIdx) => {
+        page.slots.forEach((slot, sIdx) => {
+          if (isSlotEmpty(slot)) emptyTargets.push({ pIdx, sIdx });
+        });
+      });
+
+      while (emptyTargets.length < files.length) {
+        const newPageIdx = photoPages.length;
+        photoPages.push(createEmptyPage(`Inspection Photos & Operation Videos - Part ${newPageIdx + 1} / 检验照片及运作视频 - 第 ${newPageIdx + 1} 部分`, slotsPerPage));
+        for (let sIdx = 0; sIdx < slotsPerPage; sIdx++) {
+          emptyTargets.push({ pIdx: newPageIdx, sIdx });
+        }
+      }
+
+      showToast(`Compressing & importing ${files.length} photos... / 正在压缩并导入 ${files.length} 张照片...`);
+      const compressedList = await Promise.all(files.map(f => readAndCompressImageFile(f)));
+      compressedList.forEach((dataUrl, idx) => {
+        if (dataUrl) {
+          const { pIdx, sIdx } = emptyTargets[idx];
+          photoPages[pIdx].slots[sIdx].mediaType = 'image';
+          photoPages[pIdx].slots[sIdx].imgUrl = dataUrl;
+          photoPages[pIdx].slots[sIdx].videoUrl = null;
+        }
+      });
+
+      renderAllPhotoPages();
+      scheduleAutoSave();
+      showToast(`Imported ${files.length} photos in sequence! / 已按顺序成功导入 ${files.length} 张照片！`);
+      this.value = '';
+    });
+
+    document.getElementById('pageBatchInput').addEventListener('change', async function(e) {
+      const files = sortFilesNaturally(e.target.files);
+      if (!files.length || targetPageIndexForBatch === null) return;
+
+      const page = photoPages[targetPageIndexForBatch];
+      let emptySlotIndices = page.slots
+        .map((s, idx) => (isSlotEmpty(s) ? idx : -1))
+        .filter(idx => idx !== -1);
+
+      const targets = emptySlotIndices.length > 0
+        ? emptySlotIndices
+        : Array.from({ length: page.slots.length }, (_, i) => i);
+
+      const sliceFiles = files.slice(0, targets.length);
+      const compressedList = await Promise.all(sliceFiles.map(f => readAndCompressImageFile(f)));
+      compressedList.forEach((dataUrl, i) => {
+        if (dataUrl) {
+          page.slots[targets[i]].mediaType = 'image';
+          page.slots[targets[i]].imgUrl = dataUrl;
+          page.slots[targets[i]].videoUrl = null;
+        }
+      });
+
+      renderAllPhotoPages();
+      scheduleAutoSave();
+      showToast(`Imported ${sliceFiles.length} photos to page! / 已导入 ${sliceFiles.length} 张照片！`);
+      targetPageIndexForBatch = null;
+      this.value = '';
+    });
+
+    async function loadSingleImageFile(file, pageIdx, slotIdx, autoDownload = false) {
+      const dataUrl = await readAndCompressImageFile(file);
+      if (dataUrl) {
+        photoPages[pageIdx].slots[slotIdx].mediaType = 'image';
+        photoPages[pageIdx].slots[slotIdx].imgUrl = dataUrl;
+        photoPages[pageIdx].slots[slotIdx].videoUrl = null;
+        renderAllPhotoPages();
+        scheduleAutoSave();
+        if (autoDownload) {
+          setTimeout(() => saveDataUrlToDevice(dataUrl, 'QC_Camera'), 350);
+        }
+      }
+    }
+
+    document.getElementById('singleSlotInput').addEventListener('change', function(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !targetSlotLocation) return;
+      loadSingleImageFile(file, targetSlotLocation.pageIdx, targetSlotLocation.slotIdx, false);
+      targetSlotLocation = null;
+      this.value = '';
+    });
+
+    document.getElementById('singleSlotCameraInput').addEventListener('change', function(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !targetSlotLocation) return;
+      loadSingleImageFile(file, targetSlotLocation.pageIdx, targetSlotLocation.slotIdx, true);
+      targetSlotLocation = null;
+      this.value = '';
+    });
+
+    document.getElementById('singleSlotVideoInput').addEventListener('change', function(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !targetSlotLocation) return;
+      loadVideoFileToSlot(file, targetSlotLocation.pageIdx, targetSlotLocation.slotIdx);
+      targetSlotLocation = null;
+      this.value = '';
+    });
+
+    // ==================== BACKUP & RESTORE JSON ====================
+    function saveReportJson() {
+      const payload = buildReportPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const datePart = (payload.generalInfo.date || new Date().toISOString().slice(0, 10)).replace(/[^0-9-]/g, '');
+      const poPart = (payload.generalInfo.po || payload.generalInfo.item || 'Report').trim().replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `QC_Report_${datePart}_${poPart}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup file (.json) downloaded! / 备份文件已下载！');
+    }
+
+    document.getElementById('loadDataInput').addEventListener('change', function(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !Array.isArray(parsed.photoPages)) throw new Error('Invalid');
+          applyReportPayload(parsed, true);
+          scheduleAutoSave();
+        } catch (_) {
+          alert('Invalid report backup file (.json). / 无效的备份文件 (.json)。');
+        }
+      };
+      reader.readAsText(file);
+      this.value = '';
+    });
+
+    // ==================== XUẤT FILE WORD (.DOC) DUNG LƯỢNG NHẸ, ẢNH NÉT CAO + LINK VIDEO ====================
+    function prepareImageForWord(dataUrl, maxWidth = 1050, maxHeight = 800, quality = 0.86) {
+      return new Promise((resolve) => {
+        if (!dataUrl) return resolve(null);
+        const img = new Image();
+        img.onload = function() {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (!w || !h) return resolve({ src: dataUrl, width: 240, height: 170 });
+
+          if (w > maxWidth || h > maxHeight) {
+            const ratio = Math.min(maxWidth / w, maxHeight / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, w, h);
+
+          resolve({
+            src: canvas.toDataURL('image/jpeg', quality),
+            width: w,
+            height: h
+          });
+        };
+        img.onerror = () => resolve({ src: dataUrl, width: 240, height: 170 });
+        img.src = dataUrl;
+      });
+    }
+
+    async function exportToWord() {
+      showToast('Generating optimized HD Word (.doc)... / 正在生成高清轻量 Word 文档...');
+
+      const reportTitle = document.getElementById('reportMainTitle').value || 'DAILY QUALITY CONTROL REPORT / 每日品质检验报告';
+      const customerVal = document.getElementById('infoCustomer').value || '';
+      const vendorVal = document.getElementById('infoVendor').value || '';
+      const poVal = document.getElementById('infoPO').value || '';
+      const dateVal = document.getElementById('infoDate').value || '';
+      const itemVal = document.getElementById('infoItem').value || '';
+      const auditByVal = document.getElementById('infoAuditBy').value || '';
+      const remarkVal = document.getElementById('infoRemark').value || '';
+
+      const evalObj = EVALUATION_OPTIONS.find(o => o.id === selectedEvaluation) || EVALUATION_OPTIONS[0];
+      const resizedLogo = companyLogoUrl ? await prepareImageForWord(companyLogoUrl, 340, 140, 0.9) : null;
+
+      const processedPages = [];
+      for (let pIdx = 0; pIdx < photoPages.length; pIdx++) {
+        const page = photoPages[pIdx];
+        const slotsData = [];
+        for (let sIdx = 0; sIdx < page.slots.length; sIdx++) {
+          const slot = page.slots[sIdx];
+          const sourceMediaImg = slot.mediaType === 'video' ? (slot.videoPoster || createDefaultVideoPoster(0)) : slot.imgUrl;
+          const hdImg = sourceMediaImg ? await prepareImageForWord(sourceMediaImg, 1050, 800, 0.86) : null;
+          slotsData.push({
+            mediaType: slot.mediaType || 'image',
+            img: hdImg,
+            videoShareUrl: slot.videoShareUrl || '',
+            defectNote: slot.defectNote || ''
+          });
+        }
+        processedPages.push({
+          title: page.title || `Inspection Photos & Operation Videos - Part ${pIdx + 1} / 检验照片及运作视频 - 第 ${pIdx + 1} 部分`,
+          slots: slotsData
+        });
+      }
+
+      const totalPages = 1 + processedPages.length;
+
+      const evalCheckboxesHtml = EVALUATION_OPTIONS.map(o => {
+        const checked = o.id === selectedEvaluation;
+        return `<td style="border: 1px solid #cbd5e1; padding: 4px 6px; font-size: 8pt; background-color: ${checked ? '#eff6ff' : '#ffffff'}; font-weight: ${checked ? 'bold' : 'normal'}; color: ${checked ? '#1e3a8a' : '#334155'};">
+          ${checked ? '☑' : '☐'} ${escapeHtml(o.en)}<br><span style="font-size: 7.5pt;">${escapeHtml(o.zh)}</span>
+        </td>`;
+      }).join('');
+
+      let wordHtml = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office'
+            xmlns:w='urn:schemas-microsoft-com:office:word'
+            xmlns='http://www.w3.org/TR/REC-html40'>
+      <head>
+        <meta charset='utf-8'>
+        <title>QA/QC Inspection Report</title>
+        <!--[if gte mso 9]>
+        <xml>
+          <w:WordDocument>
+            <w:View>Print</w:View>
+            <w:Zoom>100</w:Zoom>
+            <w:DoNotOptimizeForBrowser/>
+          </w:WordDocument>
+        </xml>
+        <![endif]-->
+        <style>
+          @page WordSection1 {
+            size: 29.7cm 21.0cm;
+            mso-page-orientation: landscape;
+            margin: 0.85cm 1.0cm 0.85cm 1.0cm;
+          }
+          div.WordSection1 {
+            page: WordSection1;
+          }
+          body {
+            font-family: 'Calibri', 'Arial', 'Microsoft YaHei', sans-serif;
+            color: #1e293b;
+            font-size: 10pt;
+          }
+          table {
+            border-collapse: collapse;
+            width: 100%;
+          }
+          .info-table td {
+            border: 1px solid #cbd5e1;
+            padding: 7px 9px;
+            vertical-align: top;
+          }
+          .info-label {
+            font-size: 8pt;
+            font-weight: bold;
+            color: #1e3a8a;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+          }
+          .info-value {
+            font-size: 10.5pt;
+            font-weight: bold;
+            color: #0f172a;
+          }
+          .photo-grid td {
+            border: 1px solid #94a3b8;
+            width: 25%;
+            vertical-align: top;
+            padding: 5px;
+            background-color: #ffffff;
+          }
+        </style>
+      </head>
+      <body>
+      <div class="WordSection1">
+
+        <!-- TRANG 1: THÔNG TIN CHUNG (KHỔ A4 NGANG) -->
+        <table style="border-bottom: 3px solid #1e3a8a; padding-bottom: 8px; margin-bottom: 12px;">
+          <tr>
+            ${resizedLogo ? `<td style="width: 125px; padding-right: 10px; vertical-align: middle;"><img src="${resizedLogo.src}" width="115" height="48" /></td>` : ''}
+            <td style="vertical-align: middle;">
+              <div style="font-size: 8pt; font-weight: bold; color: #1d4ed8; letter-spacing: 0.8px;">QUALITY ASSURANCE &amp; CONTROL DEPT. / 品管部</div>
+              <div style="font-size: 16pt; font-weight: bold; color: #0f172a;">${escapeHtml(reportTitle)}</div>
+              <div style="font-size: 8.5pt; font-weight: bold; color: #1e3a8a; margin-top: 2px;">1. GENERAL INFORMATION / 基本信息</div>
+            </td>
+            <td style="text-align: right; width: 150px; vertical-align: top;">
+              <div style="background-color: #1e3a8a; color: #ffffff; font-size: 8.5pt; font-weight: bold; padding: 4px 10px; display: inline-block;">
+                PAGE 1 / ${totalPages}
+              </div>
+            </td>
+          </tr>
+        </table>
+
+        <table class="info-table" style="margin-bottom: 10px;">
+          <tr>
+            <td style="width: 33.3%; background-color: #f8fafc;">
+              <div class="info-label">Customer / 客户名称</div>
+              <div class="info-value">${escapeHtml(customerVal) || '&nbsp;'}</div>
+            </td>
+            <td style="width: 33.3%; background-color: #f8fafc;">
+              <div class="info-label">Vendor / 供应商</div>
+              <div class="info-value">${escapeHtml(vendorVal) || '&nbsp;'}</div>
+            </td>
+            <td style="width: 33.4%; background-color: #f8fafc;">
+              <div class="info-label">PO / PI# No. / 订单号</div>
+              <div class="info-value">${escapeHtml(poVal) || '&nbsp;'}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color: #f8fafc;">
+              <div class="info-label">Item / SKU# / 产品型号</div>
+              <div class="info-value">${escapeHtml(itemVal) || '&nbsp;'}</div>
+            </td>
+            <td style="background-color: #f8fafc;">
+              <div class="info-label">Inspection Date / 检验日期</div>
+              <div class="info-value">${escapeHtml(dateVal) || '&nbsp;'}</div>
+            </td>
+            <td style="background-color: #f8fafc;">
+              <div class="info-label">Audit By / 检验员</div>
+              <div class="info-value">${escapeHtml(auditByVal) || '&nbsp;'}</div>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Mục tích chọn đánh giá -->
+        <table style="margin-bottom: 10px;">
+          <tr>
+            <td colspan="6" style="background-color: #eff6ff; border: 1px solid #cbd5e1; padding: 5px 8px; font-size: 8.5pt; font-weight: bold; color: #1e3a8a;">
+              2. INSPECTION EVALUATION / 检验评估结果 (Selected / 已选: ${escapeHtml(evalObj.en)} / ${escapeHtml(evalObj.zh)})
+            </td>
+          </tr>
+          <tr>
+            ${evalCheckboxesHtml}
+          </tr>
+        </table>
+
+        <!-- Khu vực ghi chú Remark -->
+        <table class="info-table">
+          <tr>
+            <td style="height: 220px; background-color: #ffffff;">
+              <div class="info-label">3. REMARK / 备注 (Inspection Summary, Function Test &amp; Defect Notes / 检验总结、功能测试及不良说明)</div>
+              <div style="font-size: 10pt; line-height: 1.5; color: #1e293b; white-space: pre-wrap; margin-top: 6px;">${escapeHtml(remarkVal).replace(/\n/g, '<br>') || '&nbsp;'}</div>
+            </td>
+          </tr>
+        </table>
+
+        <table style="border-top: 1px solid #cbd5e1; margin-top: 12px; padding-top: 6px; font-size: 8.5pt; color: #64748b;">
+          <tr>
+            <td><strong>GLOBAL FURNITURE USA</strong> • QA/QC Export Inspection Standard (Wood, Upholstery &amp; Motion Function)</td>
+            <td style="text-align: right;">Daily Quality Control Report / 每日品质检验报告</td>
+          </tr>
+        </table>
+      `;
+
+      // CÁC TRANG PHỤ LỤC HÌNH ẢNH & VIDEO THUMBNAIL (4 CỘT NGANG CHUẨN KHỔ A4 LANDSCAPE)
+      processedPages.forEach((page, pIdx) => {
+        const pageNum = pIdx + 2;
+        wordHtml += `
+        <br clear="all" style="page-break-before:always" />
+        <table style="border-bottom: 2px solid #1e3a8a; margin-bottom: 10px;">
+          <tr>
+            ${resizedLogo ? `<td style="width: 75px; padding-right: 8px;"><img src="${resizedLogo.src}" width="68" height="29" /></td>` : ''}
+            <td>
+              <span style="font-size: 9.5pt; font-weight: bold; color: #1e3a8a;">MEDIA REPORT / 检验媒体 • </span>
+              <span style="font-size: 10pt; font-weight: bold; color: #0f172a;">${escapeHtml(page.title)}</span>
+            </td>
+            <td style="text-align: right; font-size: 8.5pt; color: #475569;">
+              Date: ${escapeHtml(dateVal || '---')} | Item: ${escapeHtml(itemVal || '---')} | PO: ${escapeHtml(poVal || '---')}
+              &nbsp;
+              <span style="background-color: #1e3a8a; color: #ffffff; font-weight: bold; padding: 2px 8px;">Page ${pageNum} / ${totalPages}</span>
+            </td>
+          </tr>
+        </table>
+
+        <table class="photo-grid">
+        `;
+
+        const totalRows = Math.ceil(page.slots.length / 4);
+        const boxW = 235;
+        const boxH = totalRows <= 1 ? 340 : 172;
+
+        for (let r = 0; r < totalRows; r++) {
+          wordHtml += `<tr>`;
+          for (let c = 0; c < 4; c++) {
+            const idx = r * 4 + c;
+            const slot = page.slots[idx];
+            if (!slot) {
+              wordHtml += `<td style="background-color: #f8fafc;">&nbsp;</td>`;
+              continue;
+            }
+            const hasDefect = slot.defectNote && slot.defectNote.trim() !== '' && !slot.defectNote.startsWith('OK') && !slot.defectNote.includes('- OK');
+
+            let imgHtml = `<div style="height: ${boxH}px; line-height: ${boxH}px; text-align: center; color: #94a3b8; font-size: 9pt; background-color: #f8fafc;">(No Photo / 无照片)</div>`;
+            if (slot.img) {
+              const ratio = Math.min(boxW / slot.img.width, boxH / slot.img.height);
+              const displayW = Math.round(slot.img.width * ratio);
+              const displayH = Math.round(slot.img.height * ratio);
+              const imgTag = `<img src="${slot.img.src}" width="${displayW}" height="${displayH}" />`;
+              imgHtml = `<div style="height: ${boxH}px; text-align: center; vertical-align: middle; background-color: #f8fafc;">
+                ${slot.videoShareUrl ? `<a href="${escapeHtml(slot.videoShareUrl)}">${imgTag}</a>` : imgTag}
+              </div>`;
+            }
+
+            const notePrefix = slot.mediaType === 'video' ? '[Operation Video / 运作视频]:' : '[Defect Note / 缺陷描述]:';
+            const linkLine = slot.videoShareUrl
+              ? `<br><a href="${escapeHtml(slot.videoShareUrl)}" style="color: #6b21a8; font-weight: bold; text-decoration: underline;">▶ Watch Video Link / 点击观看视频</a>`
+              : '';
+
+            wordHtml += `
+              <td>
+                ${imgHtml}
+                <div style="border-top: 1px solid #cbd5e1; padding: 5px; margin-top: 4px; min-height: 36px; font-size: 8.5pt; line-height: 1.35; background-color: ${hasDefect ? '#fef2f2' : '#fff1f2'}; color: ${hasDefect ? '#b91c1c' : '#334155'}; font-weight: ${hasDefect ? 'bold' : 'normal'};">
+                  <strong style="color: ${hasDefect ? '#dc2626' : '#9f1239'};">${notePrefix}</strong> ${escapeHtml(slot.defectNote).replace(/\n/g, '<br>') || '&nbsp;'}${linkLine}
+                </div>
+              </td>
+            `;
+          }
+          wordHtml += `</tr>`;
+        }
+
+        wordHtml += `</table>`;
+      });
+
+      wordHtml += `</div></body></html>`;
+
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+      const datePart = (dateVal || new Date().toISOString().slice(0, 10)).replace(/[^0-9-]/g, '');
+      const poPart = (poVal || itemVal || 'Report').trim().replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Daily_Quality_Report_${datePart}_${poPart}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('HD Word file downloaded! / 高清 Word 报告已成功导出！');
+    }
+
+    // ==================== XÁC NHẬN & XÓA NỘI DUNG ====================
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      document.getElementById('confirmActionBtn').onclick = () => {
+        onConfirm();
+        closeConfirmModal();
+      };
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function requestDeletePage(pageIdx) {
+      openConfirmModal(
+        'Delete Media Page? / 删除此媒体页？',
+        `Delete "${photoPages[pageIdx].title || ('Page ' + (pageIdx + 2))}" and all photos/videos on it? / 确定要删除此页及所有照片和视频吗？`,
+        () => {
+          photoPages.splice(pageIdx, 1);
+          renderAllPhotoPages();
+          scheduleAutoSave();
+        }
+      );
+    }
+
+    function requestClearAllContent() {
+      openConfirmModal(
+        'Clear All Inserted Content, Photos & Videos? / 清空所有输入内容、照片与视频？',
+        'This will clear all entered fields, defect notes, photos, and videos across all pages. / 此操作将清空所有已填写的表单内容、缺陷备注以及所有页面的照片和视频。',
+        () => {
+          document.getElementById('infoVendor').value = '';
+          document.getElementById('infoPO').value = '';
+          document.getElementById('infoItem').value = '';
+          document.getElementById('infoRemark').value = '';
+          selectedEvaluation = 'PASS';
+          renderEvaluationOptions();
+          photoPages = [createEmptyPage('Inspection Photos & Operation Videos - Part 1 / 检验照片及运作视频 - 第 1 部分', slotsPerPage)];
+          renderAllPhotoPages();
+          scheduleAutoSave();
+          showToast('All content, photos & videos cleared! / 所有内容、照片与视频已清空！');
+        }
+      );
+    }
+
+    // Render giao diện mặc định ngay lập tức
+    renderEvaluationOptions();
+    applyCompanyLogoUI();
+    renderAllPhotoPages();
+
+    // Nạp bản nháp tự động từ IndexedDB nếu có
+    loadStateFromIndexedDB();
+  </script>
+
+<!-- ==================== TÍCH HỢP FIREBASE TEAM & ADMIN (MIỄN PHÍ - ĐÃ FIX SẠCH LỖI) ==================== -->
+<!-- Modal Đăng nhập -->
+<div id="authModal" class="no-print fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/90 backdrop-blur-sm">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-6 border border-slate-200">
+    <div class="text-center mb-5">
+      <div class="w-12 h-12 rounded-xl bg-blue-900 text-white flex items-center justify-center mx-auto mb-2.5 text-xl shadow">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <h2 class="text-lg font-extrabold text-slate-900">GLOBAL FURNITURE USA</h2>
+      <p class="text-xs text-slate-500 font-medium">QA/QC Team Login / 检验团队登录</p>
+    </div>
+    <div class="space-y-3 text-xs">
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Email:</label>
+        <input type="email" id="loginEmail" placeholder="name@globalfurniture.vn"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-700">
+      </div>
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Password / 密码:</label>
+        <input type="password" id="loginPassword" placeholder="••••••••"
+          onkeydown="if(event.key==='Enter') handleTeamLogin()"
+          class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-700">
+      </div>
+      <p id="loginError" class="text-red-600 font-semibold hidden"></p>
+      <button type="button" onclick="handleTeamLogin()"
+        class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg text-sm transition cursor-pointer shadow">
+        Login / 登录
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Admin Dashboard (Chỉ dành cho Admin) -->
+<div id="adminDashboardModal" class="no-print fixed inset-0 z-[95] hidden items-center justify-center bg-slate-900/75 backdrop-blur-xs">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full mx-4 max-h-[88vh] flex flex-col border border-slate-200 overflow-hidden">
+    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <i class="fa-solid fa-gauge-high text-amber-400 text-lg"></i>
+        <div>
+          <h3 class="font-bold text-base">Team Reports Dashboard / 团队报告管理后台</h3>
+          <p class="text-[11px] text-slate-400">Free Spark Plan • Real-time monitoring of all QC inspectors</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeAdminDashboard()" class="text-slate-400 hover:text-white cursor-pointer text-xl">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="p-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 text-xs">
+      <input type="text" id="adminSearchInput" oninput="renderAdminTable()" placeholder="Search Vendor, PO, SKU, Inspector..."
+        class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs flex-1 min-w-[200px] bg-white">
+      <select id="adminEvalFilter" onchange="renderAdminTable()" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white font-semibold">
+        <option value="ALL">All Results / 全部结果</option>
+        <option value="PASS">PASS</option>
+        <option value="FAIL">FAIL</option>
+        <option value="MAJOR_REWORK">Major - Rework</option>
+        <option value="MINOR">Minor Defect</option>
+        <option value="PENDING">Pending</option>
+      </select>
+      <button type="button" onclick="loadAllReportsForAdmin()" class="bg-blue-700 hover:bg-blue-600 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+        <i class="fa-solid fa-rotate"></i> Refresh
+      </button>
+      <button type="button" onclick="exportAdminReportsToExcel()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-3 py-1.5 rounded-lg cursor-pointer flex items-center gap-1.5">
+        <i class="fa-solid fa-file-excel"></i> Export Excel
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-auto p-4">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="bg-slate-100 text-slate-700 uppercase text-[11px] border-b border-slate-300">
+            <th class="p-2.5">Date / 日期</th>
+            <th class="p-2.5">Inspector / 检验员</th>
+            <th class="p-2.5">Vendor / 供应商</th>
+            <th class="p-2.5">PO / SKU</th>
+            <th class="p-2.5">Result / 结果</th>
+            <th class="p-2.5">Status / 状态</th>
+            <th class="p-2.5 text-right">Action / 操作</th>
+          </tr>
+        </thead>
+        <tbody id="adminTableBody" class="divide-y divide-slate-200"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK (Chỉ nạp App, Auth, Firestore - Không nạp Storage) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCBXANKr_cxn0HTiQNCojdfcsC-lYBq9xY",
+    authDomain: "global-furniture-report.firebaseapp.com",
+    projectId: "global-furniture-report",
+    storageBucket: "global-furniture-report.firebasestorage.app",
+    messagingSenderId: "812429289453",
+    appId: "1:812429289453:web:1b088b45bbc146397429e4",
+    measurementId: "G-3GT191WE6R"
+  };
+
+  const ADMIN_EMAIL = "phudinh.sv@gmail.com";
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  let currentUser = null;
+  let adminReportsCache = [];
+
+  (function injectTeamButtons() {
+    const toolbarRight = document.querySelector('.no-print.sticky .flex.flex-wrap.items-center.gap-1\\.5');
+    if (!toolbarRight) return;
+
+    const btnHtml = `
+      <div class="h-5 w-px bg-slate-700 mx-0.5 hidden sm:block"></div>
+      <button type="button" id="submitCloudBtn" onclick="submitReportToFirebase()"
+        class="bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5 cursor-pointer shadow-sm">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span>Submit / 提交</span>
+      </button>
+      <button type="button" id="openAdminBtn" onclick="openAdminDashboard()"
+        class="hidden bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg items-center gap-1.5 cursor-pointer shadow-sm">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Admin</span>
+      </button>
+      <button type="button" onclick="auth.signOut()" title="Logout / 退出"
+        class="bg-slate-700 hover:bg-red-700 text-slate-200 text-xs px-2.5 py-1.5 rounded-lg cursor-pointer">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+    `;
+    toolbarRight.insertAdjacentHTML('beforeend', btnHtml);
+  })();
+
+  auth.onAuthStateChanged(user => {
+    currentUser = user;
+    const modal = document.getElementById('authModal');
+    const adminBtn = document.getElementById('openAdminBtn');
+
+    if (user) {
+      modal.classList.add('hidden');
+      const isAdmin = user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      adminBtn.classList.toggle('hidden', !isAdmin);
+      adminBtn.classList.toggle('flex', isAdmin);
+
+      const auditInput = document.getElementById('infoAuditBy');
+      if (auditInput && !isAdmin) {
+        auditInput.value = user.email.split('@')[0].toUpperCase();
+        auditInput.readOnly = true;
+      }
+    } else {
+      modal.classList.remove('hidden');
+    }
+  });
+
+  async function handleTeamLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPassword').value;
+    const errEl = document.getElementById('loginError');
+    errEl.classList.add('hidden');
+    try {
+      await auth.signInWithEmailAndPassword(email, pass);
+      showToast('Logged in successfully! / 登录成功！');
+    } catch (err) {
+      errEl.textContent = 'Sai email hoặc mật khẩu: ' + err.message;
+      errEl.classList.remove('hidden');
+    }
+  }
+
+  function compressForFirestore(dataUrl, maxSide = 700, quality = 0.62) {
+    return new Promise((resolve) => {
+      if (!dataUrl || !dataUrl.startsWith('data:')) return resolve(dataUrl);
+      const img = new Image();
+      img.onload = function() {
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          const r = Math.min(maxSide / w, maxSide / h);
+          w = Math.round(w * r);
+          h = Math.round(h * r);
+        }
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => resolve(null);
+      img.src = dataUrl;
+    });
+  }
+
+  async function submitReportToFirebase() {
+    if (!currentUser) return;
+    const btn = document.getElementById('submitCloudBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    showToast('Compressing & submitting report... / 正在压缩并提交报告...');
+
+    try {
+      const payload = buildReportPayload();
+      const reportId = `${payload.generalInfo.date || 'nodate'}_${currentUser.uid}_${Date.now()}`;
+
+      if (payload.companyLogoUrl) {
+        payload.companyLogoUrl = await compressForFirestore(payload.companyLogoUrl, 240, 0.7);
+      }
+
+      for (let p = 0; p < payload.photoPages.length; p++) {
+        for (let s = 0; s < payload.photoPages[p].slots.length; s++) {
+          const slot = payload.photoPages[p].slots[s];
+          if (slot.imgUrl) {
+            slot.imgUrl = await compressForFirestore(slot.imgUrl, 700, 0.6);
+          }
+          if (slot.videoPoster) {
+            slot.videoPoster = await compressForFirestore(slot.videoPoster, 500, 0.6);
+          }
+          slot.videoUrl = null;
+        }
+      }
+
+      const jsonSizeKB = Math.round(JSON.stringify(payload).length / 1024);
+      if (jsonSizeKB > 950) {
+        alert(`Báo cáo đang nặng ${jsonSizeKB} KB (giới hạn miễn phí của Firestore là ~950 KB/báo cáo). Bạn hãy giảm bớt số ảnh hoặc dán link Google Drive vào ô Remark/Video nhé!`);
+        return;
+      }
+
+      await db.collection('daily_reports').doc(reportId).set({
+        ...payload,
+        ownerEmail: currentUser.email,
+        ownerUid: currentUser.uid,
+        submittedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        approvalStatus: 'SUBMITTED'
+      });
+
+      showToast(`Report submitted (${jsonSizeKB} KB)! / 报告已成功提交！`);
+    } catch (err) {
+      console.error(err);
+      alert('Lỗi khi gửi báo cáo: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i><span>Submit / 提交</span>';
+    }
+  }
+
+  function openAdminDashboard() {
+    document.getElementById('adminDashboardModal').classList.remove('hidden');
+    document.getElementById('adminDashboardModal').classList.add('flex');
+    loadAllReportsForAdmin();
+  }
+
+  function closeAdminDashboard() {
+    document.getElementById('adminDashboardModal').classList.add('hidden');
+    document.getElementById('adminDashboardModal').classList.remove('flex');
+  }
+
+  async function loadAllReportsForAdmin() {
+    const tbody = document.getElementById('adminTableBody');
+    tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-500"><i class="fa-solid fa-spinner fa-spin"></i> Loading reports...</td></tr>';
+    try {
+      const snap = await db.collection('daily_reports').orderBy('submittedAt', 'desc').get();
+      adminReportsCache = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      renderAdminTable();
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-red-600">Error: ${err.message}</td></tr>`;
+    }
+  }
+
+  function renderAdminTable() {
+    const kw = (document.getElementById('adminSearchInput').value || '').toLowerCase();
+    const evalFilter = document.getElementById('adminEvalFilter').value;
+    const tbody = document.getElementById('adminTableBody');
+
+    const filtered = adminReportsCache.filter(r => {
+      const info = r.generalInfo || {};
+      const matchEval = evalFilter === 'ALL' || r.selectedEvaluation === evalFilter;
+      const text = `${info.vendor || ''} ${info.po || ''} ${info.item || ''} ${info.auditBy || ''} ${r.ownerEmail || ''}`.toLowerCase();
+      return matchEval && text.includes(kw);
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400">No reports found / 暂无报告</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(r => {
+      const info = r.generalInfo || {};
+      const badgeColor = r.selectedEvaluation === 'PASS' ? 'bg-emerald-100 text-emerald-800' :
+                         (r.selectedEvaluation === 'FAIL' || r.selectedEvaluation === 'MAJOR_REWORK') ? 'bg-red-100 text-red-800' :
+                         'bg-amber-100 text-amber-800';
+      const statusBadge = r.approvalStatus === 'APPROVED'
+        ? '<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold text-[10px]">APPROVED</span>'
+        : '<span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-bold text-[10px]">SUBMITTED</span>';
+
+      return `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-semibold">${escapeHtml(info.date || '---')}</td>
+          <td class="p-2.5">${escapeHtml(info.auditBy || r.ownerEmail)}</td>
+          <td class="p-2.5 font-bold">${escapeHtml(info.vendor || '---')}</td>
+          <td class="p-2.5">${escapeHtml(info.po || '')} / ${escapeHtml(info.item || '')}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeColor}">${escapeHtml(r.selectedEvaluation)}</span></td>
+          <td class="p-2.5">${statusBadge}</td>
+          <td class="p-2.5 text-right space-x-1 whitespace-nowrap">
+            <button type="button" onclick="adminOpenReport('${r.id}')" class="bg-blue-600 hover:bg-blue-500 text-white px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer">View</button>
+            ${r.approvalStatus !== 'APPROVED' ? `<button type="button" onclick="adminApproveReport('${r.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer">Approve</button>` : ''}
+            <button type="button" onclick="adminDeleteReport('${r.id}')" class="bg-red-600 hover:bg-red-500 text-white px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer" title="Delete / 删除">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function adminOpenReport(docId) {
+    const r = adminReportsCache.find(x => x.id === docId);
+    if (!r) return;
+    applyReportPayload(r, true);
+    closeAdminDashboard();
+  }
+
+  async function adminApproveReport(docId) {
+    await db.collection('daily_reports').doc(docId).update({ approvalStatus: 'APPROVED' });
+    showToast('Report Approved! / 报告已审核通过！');
+    loadAllReportsForAdmin();
+  }
+
+  async function adminDeleteReport(docId) {
+    const r = adminReportsCache.find(x => x.id === docId);
+    const info = r?.generalInfo || {};
+    const label = `${info.date || ''} - ${info.vendor || ''} - ${info.po || docId}`;
+    
+    if (!confirm(`Bạn có chắc muốn XÓA VĨNH VIỄN báo cáo này không?\n${label}\n\n(Hành động này không thể hoàn tác)`)) {
+      return;
+    }
+
+    try {
+      await db.collection('daily_reports').doc(docId).delete();
+      showToast('Report deleted! / 报告已删除！');
+      loadAllReportsForAdmin();
+    } catch (err) {
+      alert('Lỗi khi xóa báo cáo: ' + err.message);
+    }
+  }
+
+  function exportAdminReportsToExcel() {
+    if (!adminReportsCache || adminReportsCache.length === 0) {
+      alert('Chưa có dữ liệu báo cáo nào để xuất!');
+      return;
+    }
+
+    const kw = (document.getElementById('adminSearchInput').value || '').toLowerCase();
+    const evalFilter = document.getElementById('adminEvalFilter').value;
+    const filtered = adminReportsCache.filter(r => {
+      const info = r.generalInfo || {};
+      const matchEval = evalFilter === 'ALL' || r.selectedEvaluation === evalFilter;
+      const text = `${info.vendor || ''} ${info.po || ''} ${info.item || ''} ${info.auditBy || ''} ${r.ownerEmail || ''}`.toLowerCase();
+      return matchEval && text.includes(kw);
+    });
+
+    if (!filtered.length) {
+      alert('Không có báo cáo nào khớp với bộ lọc hiện tại!');
+      return;
+    }
+
+    const csvEscape = (val) => {
+      const s = String(val ?? '').replace(/\r?\n/g, ' | ').replace(/"/g, '""');
+      return `"${s}"`;
+    };
+
+    const headers = [
+      'Inspection Date / 检验日期',
+      'Inspector / 检验员',
+      'Email',
+      'Customer / 客户',
+      'Vendor / 供应商',
+      'PO / PI# / 订单号',
+      'Item / SKU# / 产品型号',
+      'Report Type / 报告类型',
+      'Result / 结果',
+      'Approval Status / 审核状态',
+      'Total Photos / 照片数',
+      'Remark / 备注'
+    ];
+
+    const rows = filtered.map(r => {
+      const info = r.generalInfo || {};
+      const photoCount = Array.isArray(r.photoPages)
+        ? r.photoPages.reduce((sum, p) => sum + (Array.isArray(p.slots) ? p.slots.filter(s => s.imgUrl).length : 0), 0)
+        : 0;
+
+      return [
+        info.date || '',
+        info.auditBy || '',
+        r.ownerEmail || '',
+        info.customer || '',
+        info.vendor || '',
+        info.po || '',
+        info.item || '',
+        info.reportTitle || '',
+        r.selectedEvaluation || '',
+        r.approvalStatus || 'SUBMITTED',
+        photoCount,
+        info.remark || ''
+      ].map(csvEscape).join(',');
+    });
+
+    const csvContent = '\ufeff' + [headers.map(csvEscape).join(','), ...rows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const today = new Date().toISOString().slice(0, 10);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `QC_Team_Reports_Summary_${today}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showToast(`Exported ${filtered.length} reports to Excel! / 已导出 ${filtered.length} 份报告！`);
+  }
+</script>
+<!-- ==================== KẾT THÚC TÍCH HỢP FIREBASE ==================== -->
+
+</body>
+</html>
