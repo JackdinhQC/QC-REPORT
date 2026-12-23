@@ -2564,7 +2564,7 @@
     loadStateFromIndexedDB();
   </script>
 
-<!-- ==================== TÍCH HỢP FIREBASE TEAM & ADMIN (MIỄN PHÍ - CÓ EXPORT EXCEL & XÓA BÁO CÁO) ==================== -->
+<!-- ==================== TÍCH HỢP FIREBASE TEAM & ADMIN (MIỄN PHÍ - ĐÃ FIX SẠCH LỖI) ==================== -->
 <!-- Modal Đăng nhập -->
 <div id="authModal" class="no-print fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/90 backdrop-blur-sm">
   <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-6 border border-slate-200">
@@ -2676,7 +2676,7 @@
   let adminReportsCache = [];
 
   (function injectTeamButtons() {
-    const toolbarRight = document.querySelector('.no-print.sticky .flex.flex-wrap.items-center.gap-1\.5');
+    const toolbarRight = document.querySelector('.no-print.sticky .flex.flex-wrap.items-center.gap-1\\.5');
     if (!toolbarRight) return;
 
     const btnHtml = `
@@ -2898,10 +2898,7 @@
     const info = r?.generalInfo || {};
     const label = `${info.date || ''} - ${info.vendor || ''} - ${info.po || docId}`;
     
-    if (!confirm(`Bạn có chắc muốn XÓA VĨNH VIỄN báo cáo này không?
-${label}
-
-(Hành động này không thể hoàn tác)`)) {
+    if (!confirm(`Bạn có chắc muốn XÓA VĨNH VIỄN báo cáo này không?\n${label}\n\n(Hành động này không thể hoàn tác)`)) {
       return;
     }
 
@@ -2935,8 +2932,7 @@ ${label}
     }
 
     const csvEscape = (val) => {
-      const s = String(val ?? '').replace(/?
-/g, ' | ').replace(/"/g, '""');
+      const s = String(val ?? '').replace(/\r?\n/g, ' | ').replace(/"/g, '""');
       return `"${s}"`;
     };
 
@@ -2977,8 +2973,7 @@ ${label}
       ].map(csvEscape).join(',');
     });
 
-    const csvContent = '﻿' + [headers.map(csvEscape).join(','), ...rows].join('
-');
+    const csvContent = '\ufeff' + [headers.map(csvEscape).join(','), ...rows].join('\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const today = new Date().toISOString().slice(0, 10);
