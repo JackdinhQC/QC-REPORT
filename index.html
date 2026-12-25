@@ -2734,29 +2734,106 @@
     }
   }
 
-  function compressForFirestore(dataUrl, maxSide = 700, quality = 0.62) {
+  // Tính dung lượng thực tế (Byte UTF-8) chuẩn theo giới hạn 1MB của Firestore
+  function getUtf8SizeKB(obj) {
+    return new Blob([JSON.stringify(obj)]).size / 1024;
+  }
+
+  // Hàm nén 1 ảnh Base64 về định dạng JPEG trên nền trắng (tối ưu riêng cho iOS/Safari & Android)
+  function compressForFirestore(dataUrl, maxSide = 700, quality = 0.60) {
     return new Promise((resolve) => {
-      if (!dataUrl || !dataUrl.startsWith('data:')) return resolve(dataUrl);
+      if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image')) {
+        return resolve(dataUrl);
+      }
       const img = new Image();
       img.onload = function() {
-        let w = img.width, h = img.height;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (!w || !h) return resolve(dataUrl);
+
         if (w > maxSide || h > maxSide) {
           const r = Math.min(maxSide / w, maxSide / h);
           w = Math.round(w * r);
           h = Math.round(h * r);
         }
+
         const c = document.createElement('canvas');
         c.width = w;
         c.height = h;
         const ctx = c.getContext('2d');
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, w, h);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, w, h);
+
         resolve(c.toDataURL('image/jpeg', quality));
       };
       img.onerror = () => resolve(null);
       img.src = dataUrl;
     });
+  }
+
+  // Tự động nén theo 6 bậc từ nét cao xuống siêu nhẹ cho đến khi lọt dưới 900 KB
+  async function autoCompressPayloadForFirestore(rawPayload, targetKB = 900) {
+    const baseClone = JSON.parse(JSON.stringify(rawPayload));
+
+    // Nén logo nhỏ và xóa file video nội bộ (chỉ giữ link video + ảnh thumbnail)
+    if (baseClone.companyLogoUrl) {
+      baseClone.companyLogoUrl = await compressForFirestore(baseClone.companyLogoUrl, 220, 0.65);
+    }
+    for (let p = 0; p < baseClone.photoPages.length; p++) {
+      for (let s = 0; s < baseClone.photoPages[p].slots.length; s++) {
+        baseClone.photoPages[p].slots[s].videoUrl = null;
+      }
+    }
+
+    const tiers = [
+      { maxSide: 700, quality: 0.60 },
+      { maxSide: 600, quality: 0.48 },
+      { maxSide: 520, quality: 0.38 },
+      { maxSide: 450, quality: 0.32 },
+      { maxSide: 380, quality: 0.28 },
+      { maxSide: 320, quality: 0.24 }
+    ];
+
+    let bestPayload = baseClone;
+    let bestSizeKB = getUtf8SizeKB(baseClone);
+    let usedTier = 'original';
+
+    for (let t = 0; t < tiers.length; t++) {
+      const { maxSide, quality } = tiers[t];
+      const attempt = JSON.parse(JSON.stringify(baseClone));
+
+      for (let p = 0; p < attempt.photoPages.length; p++) {
+        const srcSlots = rawPayload.photoPages[p].slots;
+        const dstSlots = attempt.photoPages[p].slots;
+
+        for (let s = 0; s < dstSlots.length; s++) {
+          if (srcSlots[s].imgUrl) {
+            dstSlots[s].imgUrl = await compressForFirestore(srcSlots[s].imgUrl, maxSide, quality);
+          }
+          if (srcSlots[s].videoPoster) {
+            dstSlots[s].videoPoster = await compressForFirestore(srcSlots[s].videoPoster, Math.min(maxSide, 480), quality);
+          }
+          // Giảm kích thước mã QR nếu có đính kèm link video
+          if (srcSlots[s].videoQrDataUrl) {
+            dstSlots[s].videoQrDataUrl = await compressForFirestore(srcSlots[s].videoQrDataUrl, 120, 0.70);
+          }
+        }
+      }
+
+      const sizeKB = getUtf8SizeKB(attempt);
+      bestPayload = attempt;
+      bestSizeKB = sizeKB;
+      usedTier = `${maxSide}px/${Math.round(quality * 100)}%`;
+
+      if (sizeKB <= targetKB) {
+        return { payload: bestPayload, sizeKB: Math.round(bestSizeKB), tier: usedTier };
+      }
+    }
+
+    return { payload: bestPayload, sizeKB: Math.round(bestSizeKB), tier: usedTier };
   }
 
   async function submitReportToFirebase() {
@@ -2767,29 +2844,14 @@
     showToast('Compressing & submitting report... / 正在压缩并提交报告...');
 
     try {
-      const payload = buildReportPayload();
-      const reportId = `${payload.generalInfo.date || 'nodate'}_${currentUser.uid}_${Date.now()}`;
+      const rawPayload = buildReportPayload();
+      const reportId = `${rawPayload.generalInfo.date || 'nodate'}_${currentUser.uid}_${Date.now()}`;
 
-      if (payload.companyLogoUrl) {
-        payload.companyLogoUrl = await compressForFirestore(payload.companyLogoUrl, 240, 0.7);
-      }
+      // Nén tự động dưới 900 KB trên bản sao, không ảnh hưởng ảnh gốc dùng xuất Word/PDF
+      const { payload, sizeKB, tier } = await autoCompressPayloadForFirestore(rawPayload, 900);
 
-      for (let p = 0; p < payload.photoPages.length; p++) {
-        for (let s = 0; s < payload.photoPages[p].slots.length; s++) {
-          const slot = payload.photoPages[p].slots[s];
-          if (slot.imgUrl) {
-            slot.imgUrl = await compressForFirestore(slot.imgUrl, 700, 0.6);
-          }
-          if (slot.videoPoster) {
-            slot.videoPoster = await compressForFirestore(slot.videoPoster, 500, 0.6);
-          }
-          slot.videoUrl = null;
-        }
-      }
-
-      const jsonSizeKB = Math.round(JSON.stringify(payload).length / 1024);
-      if (jsonSizeKB > 950) {
-        alert(`Báo cáo đang nặng ${jsonSizeKB} KB (giới hạn miễn phí của Firestore là ~950 KB/báo cáo). Bạn hãy giảm bớt số ảnh hoặc dán link Google Drive vào ô Remark/Video nhé!`);
+      if (sizeKB > 970) {
+        alert(`Báo cáo vẫn nặng ${sizeKB} KB sau khi tự động nén tối đa (giới hạn cứng của Firestore là ~970 KB). Bạn hãy giảm bớt vài ảnh hoặc dán link Google Drive vào ô Remark/Video nhé!`);
         return;
       }
 
@@ -2801,7 +2863,7 @@
         approvalStatus: 'SUBMITTED'
       });
 
-      showToast(`Report submitted (${jsonSizeKB} KB)! / 报告已成功提交！`);
+      showToast(`Report submitted (${sizeKB} KB • ${tier})! / 报告已成功提交！`);
     } catch (err) {
       console.error(err);
       alert('Lỗi khi gửi báo cáo: ' + err.message);
